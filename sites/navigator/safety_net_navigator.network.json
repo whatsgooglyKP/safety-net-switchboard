@@ -16,10 +16,10 @@
     "version": 1
   },
   "link_labels": {
-    "http://localhost:8081/fl_snap_screener": "Florida SNAP screener",
-    "http://localhost:8082/fl_wic_screener": "Florida WIC screener",
-    "http://localhost:8083/lifeline_screener": "Lifeline screener",
-    "http://localhost:8084/fl_liheap_screener": "Florida LIHEAP screener"
+    "https://sns-snap-fl.onrender.com/fl_snap_screener": "Florida SNAP screener",
+    "https://sns-wic.onrender.com/fl_wic_screener": "Florida WIC screener",
+    "https://sns-lifeline.onrender.com/lifeline_screener": "Lifeline screener",
+    "https://sns-liheap.onrender.com/fl_liheap_screener": "Florida LIHEAP screener"
   },
   "commondefs": {
     "replacement_strings": {
@@ -57,10 +57,10 @@
         }
       },
       "tools": [
-        "http://localhost:8081/fl_snap_screener",
-        "http://localhost:8082/fl_wic_screener",
-        "http://localhost:8083/lifeline_screener",
-        "http://localhost:8084/fl_liheap_screener"
+        "https://sns-snap-fl.onrender.com/fl_snap_screener",
+        "https://sns-wic.onrender.com/fl_wic_screener",
+        "https://sns-lifeline.onrender.com/lifeline_screener",
+        "https://sns-liheap.onrender.com/fl_liheap_screener"
       ]
     }
   ]

@@ -9,11 +9,11 @@
       "liheap-fl": "http://localhost:8084"
     },
     "production": {
-      "navigator": "https://TODO-navigator.example",
-      "snap-fl": "https://TODO-snap.example",
-      "wic-fl": "https://TODO-wic.example",
-      "lifeline": "https://TODO-lifeline.example",
-      "liheap-fl": "https://TODO-liheap.example"
+      "navigator": "https://sns-navigator.onrender.com",
+      "snap-fl": "https://sns-snap-fl.onrender.com",
+      "wic-fl": "https://sns-wic.onrender.com",
+      "lifeline": "https://sns-lifeline.onrender.com",
+      "liheap-fl": "https://sns-liheap.onrender.com"
     }
   },
   "navigator": {
@@ -39,7 +39,10 @@
       "description": "Unofficial screener for Florida SNAP (Food Assistance): income limits, a benefit estimate from the federal formula, and SNAP stores near a ZIP code.",
       "assistant_sentence": "Ask about Florida's SNAP income limits, get a benefit estimate for your household, or find stores that take SNAP near a ZIP code.",
       "purpose": "check SNAP food assistance with Florida's published income limits and estimate a monthly benefit",
-      "required": ["household_size", "monthly_gross_income"],
+      "required": [
+        "household_size",
+        "monthly_gross_income"
+      ],
       "extra_how": "- For stores that take SNAP, call website_find_snap_stores with only the 5-digit ZIP code.\n",
       "sample_queries": [
         "What is the SNAP income limit in Florida for a family of 3?",
@@ -62,8 +65,20 @@
       "description": "Unofficial screener for Florida WIC: who it is for, the 2026-2027 income limits, and automatic income eligibility through SNAP, Medicaid or TANF.",
       "assistant_sentence": "Ask who WIC is for, what the income limits are this year, or whether your household is likely income-eligible.",
       "purpose": "check WIC with the 2026-2027 income limits for pregnant women, new moms and children under 5",
-      "accepts": ["household_size", "expected_babies", "monthly_gross_income", "pregnant_women", "new_moms", "children_under_5", "current_benefits", "as_of"],
-      "required": ["household_size", "monthly_gross_income"],
+      "accepts": [
+        "household_size",
+        "expected_babies",
+        "monthly_gross_income",
+        "pregnant_women",
+        "new_moms",
+        "children_under_5",
+        "current_benefits",
+        "as_of"
+      ],
+      "required": [
+        "household_size",
+        "monthly_gross_income"
+      ],
       "extra_how": "",
       "sample_queries": [
         "Who can get WIC in Florida?",
@@ -86,8 +101,16 @@
       "description": "Unofficial screener for Lifeline, the phone or internet discount: 135% of the 2026 poverty guidelines, or SNAP, Medicaid, SSI, public housing or a Veterans Pension.",
       "assistant_sentence": "Ask whether your household is likely to qualify for the Lifeline phone or internet discount, and how to apply.",
       "purpose": "check the Lifeline phone or internet discount at 135% of the poverty guidelines or through other benefits",
-      "accepts": ["household_size", "monthly_gross_income", "current_benefits", "as_of"],
-      "required": ["household_size", "monthly_gross_income"],
+      "accepts": [
+        "household_size",
+        "monthly_gross_income",
+        "current_benefits",
+        "as_of"
+      ],
+      "required": [
+        "household_size",
+        "monthly_gross_income"
+      ],
       "extra_how": "",
       "sample_queries": [
         "What is the Lifeline income limit for 4 people?",
@@ -110,8 +133,17 @@
       "description": "Unofficial screener for Florida LIHEAP home energy help: 60% of Florida State Median Income, or SNAP, TANF or SSI.",
       "assistant_sentence": "Ask whether your household is likely to qualify for help with a heating or cooling bill, and where to apply.",
       "purpose": "check LIHEAP home energy help with FloridaCommerce's posted income limits",
-      "accepts": ["household_size", "monthly_gross_income", "pays_heating_or_cooling", "current_benefits", "as_of"],
-      "required": ["household_size", "monthly_gross_income"],
+      "accepts": [
+        "household_size",
+        "monthly_gross_income",
+        "pays_heating_or_cooling",
+        "current_benefits",
+        "as_of"
+      ],
+      "required": [
+        "household_size",
+        "monthly_gross_income"
+      ],
       "extra_how": "",
       "sample_queries": [
         "What is the LIHEAP income limit in Florida for a family of 5?",

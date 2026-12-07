@@ -25,10 +25,10 @@
     "byok_router": "https://api.otari.ai/api/v1"
   },
   "allowed_peers": [
-    "http://localhost:8081",
-    "http://localhost:8082",
-    "http://localhost:8083",
-    "http://localhost:8084"
+    "https://sns-snap-fl.onrender.com",
+    "https://sns-wic.onrender.com",
+    "https://sns-lifeline.onrender.com",
+    "https://sns-liheap.onrender.com"
   ],
   "peer_policy": {
     "mode": "closed",

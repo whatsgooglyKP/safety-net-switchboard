@@ -5,11 +5,11 @@
     "short": "SNAP",
     "purpose": "check SNAP food assistance with Florida's published income limits and estimate a monthly benefit",
     "network": "fl_snap_screener",
-    "network_url": "http://localhost:8081/fl_snap_screener",
+    "network_url": "https://sns-snap-fl.onrender.com/fl_snap_screener",
     "tool_name": "fl_snap_screener",
-    "base_url": "http://localhost:8081",
-    "host": "localhost:8081",
-    "page_url": "http://localhost:8081/",
+    "base_url": "https://sns-snap-fl.onrender.com",
+    "host": "sns-snap-fl.onrender.com",
+    "page_url": "https://sns-snap-fl.onrender.com/",
     "share": {
       "check_eligibility": {
         "household_size": true,
@@ -32,11 +32,11 @@
     "short": "WIC",
     "purpose": "check WIC with the 2026-2027 income limits for pregnant women, new moms and children under 5",
     "network": "fl_wic_screener",
-    "network_url": "http://localhost:8082/fl_wic_screener",
+    "network_url": "https://sns-wic.onrender.com/fl_wic_screener",
     "tool_name": "fl_wic_screener",
-    "base_url": "http://localhost:8082",
-    "host": "localhost:8082",
-    "page_url": "http://localhost:8082/",
+    "base_url": "https://sns-wic.onrender.com",
+    "host": "sns-wic.onrender.com",
+    "page_url": "https://sns-wic.onrender.com/",
     "share": {
       "check_eligibility": {
         "household_size": true,
@@ -59,11 +59,11 @@
     "short": "Lifeline",
     "purpose": "check the Lifeline phone or internet discount at 135% of the poverty guidelines or through other benefits",
     "network": "lifeline_screener",
-    "network_url": "http://localhost:8083/lifeline_screener",
+    "network_url": "https://sns-lifeline.onrender.com/lifeline_screener",
     "tool_name": "lifeline_screener",
-    "base_url": "http://localhost:8083",
-    "host": "localhost:8083",
-    "page_url": "http://localhost:8083/",
+    "base_url": "https://sns-lifeline.onrender.com",
+    "host": "sns-lifeline.onrender.com",
+    "page_url": "https://sns-lifeline.onrender.com/",
     "share": {
       "check_eligibility": {
         "household_size": true,
@@ -84,11 +84,11 @@
     "short": "LIHEAP",
     "purpose": "check LIHEAP home energy help with FloridaCommerce's posted income limits",
     "network": "fl_liheap_screener",
-    "network_url": "http://localhost:8084/fl_liheap_screener",
+    "network_url": "https://sns-liheap.onrender.com/fl_liheap_screener",
     "tool_name": "fl_liheap_screener",
-    "base_url": "http://localhost:8084",
-    "host": "localhost:8084",
-    "page_url": "http://localhost:8084/",
+    "base_url": "https://sns-liheap.onrender.com",
+    "host": "sns-liheap.onrender.com",
+    "page_url": "https://sns-liheap.onrender.com/",
     "share": {
       "check_eligibility": {
         "household_size": true,

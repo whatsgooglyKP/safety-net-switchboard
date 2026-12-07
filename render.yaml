@@ -1,10 +1,16 @@
-# Render Blueprint for five separate static sites, one origin each.
-# NOT DEPLOYED. Kevin approves hosting first. Before using it, put the real https URLs
-# in sites.config.json (environments.production); the build refuses TODO URLs.
+# Five free Render static sites, one origin each. Names: sns-navigator, sns-snap-fl,
+# sns-wic, sns-lifeline, sns-liheap. URLs in sites.config.json (environments.production)
+# must match the onrender.com URLs Render assigns.
 services:
   - type: web
-    name: switchboard-navigator
+    name: sns-navigator
     runtime: static
+    repo: https://github.com/whatsgooglyKP/safety-net-switchboard
+    branch: main
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
     buildCommand: node tools/generate.mjs --env production
     staticPublishPath: ./sites/navigator
     headers:
@@ -27,8 +33,14 @@ services:
         name: Content-Security-Policy
         value: "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'"
   - type: web
-    name: switchboard-snap-fl
+    name: sns-snap-fl
     runtime: static
+    repo: https://github.com/whatsgooglyKP/safety-net-switchboard
+    branch: main
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
     buildCommand: node tools/generate.mjs --env production
     staticPublishPath: ./sites/snap-fl
     headers:
@@ -54,8 +66,14 @@ services:
         name: Content-Security-Policy
         value: "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'"
   - type: web
-    name: switchboard-wic-fl
+    name: sns-wic
     runtime: static
+    repo: https://github.com/whatsgooglyKP/safety-net-switchboard
+    branch: main
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
     buildCommand: node tools/generate.mjs --env production
     staticPublishPath: ./sites/wic-fl
     headers:
@@ -81,8 +99,14 @@ services:
         name: Content-Security-Policy
         value: "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'"
   - type: web
-    name: switchboard-lifeline
+    name: sns-lifeline
     runtime: static
+    repo: https://github.com/whatsgooglyKP/safety-net-switchboard
+    branch: main
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
     buildCommand: node tools/generate.mjs --env production
     staticPublishPath: ./sites/lifeline
     headers:
@@ -108,8 +132,14 @@ services:
         name: Content-Security-Policy
         value: "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'"
   - type: web
-    name: switchboard-liheap-fl
+    name: sns-liheap
     runtime: static
+    repo: https://github.com/whatsgooglyKP/safety-net-switchboard
+    branch: main
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
     buildCommand: node tools/generate.mjs --env production
     staticPublishPath: ./sites/liheap-fl
     headers:
