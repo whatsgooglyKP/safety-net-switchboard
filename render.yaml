@@ -26,6 +26,9 @@ services:
       - path: /agent-mcp.json
         name: Access-Control-Allow-Origin
         value: "*"
+      - path: /programs.json
+        name: Access-Control-Allow-Origin
+        value: "*"
       - path: /.well-known/*
         name: Access-Control-Allow-Origin
         value: "*"

@@ -5,7 +5,7 @@
 // its bridge frame. A second run skips Lifeline and checks that site is never contacted.
 //   npm install            (once, installs Playwright)
 //   npx playwright install chromium   (once)
-//   node tools/e2e.mjs [--shots <folder>]
+//   node tools/e2e.mjs [--shots <folder>] [--live]   (--live tests the hosted sites in sites.config.json production)
 import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -15,7 +15,8 @@ import { chromium } from "playwright";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const config = JSON.parse(readFileSync(join(ROOT, "sites.config.json"), "utf8"));
-const urls = config.environments.local;
+const LIVE = process.argv.includes("--live");
+const urls = config.environments[LIVE ? "production" : "local"];
 const i = process.argv.indexOf("--shots");
 const SHOTS = resolve(i > 0 ? process.argv[i + 1] : join(ROOT, "screenshots"));
 mkdirSync(SHOTS, { recursive: true });
@@ -24,8 +25,8 @@ const programOrigins = config.programs.map((p) => new URL(urls[p.id]).origin);
 const DEMO = { household_size: "3", pregnant_women: "1", expected_babies: "1", children_under_5: "1", monthly_earned_income: "3300", monthly_housing_cost: "1100", zip: "32726" };
 const PRIVATE = ["monthly_housing_cost", "zip", "monthly_dependent_care", "children_under_5", "pregnant_women"];
 
-const server = spawn(process.execPath, [join(ROOT, "tools/serve-all.mjs")], { stdio: "ignore" });
-await new Promise((r) => setTimeout(r, 1500));
+const server = LIVE ? { kill() {} } : spawn(process.execPath, [join(ROOT, "tools/serve-all.mjs")], { stdio: "ignore" });
+await new Promise((r) => setTimeout(r, LIVE ? 0 : 1500));
 const browser = await chromium.launch();
 let failed = false;
 try {
@@ -98,7 +99,7 @@ try {
 
   // The spec runtime's own consent card, as the assistant shows it before a peer call.
   await page.waitForFunction(() => window.__nsweb?.engine?.onConsent);
-  await page.evaluate(() => { window.__nsweb.engine.requestConsent({ peerOrigin: "localhost:8081", peerLabel: "Florida SNAP screener", requestText: "Is a household of 3 with $3,300 a month likely to qualify? (only the fields the navigator's agent puts in this request are sent)" }); });
+  await page.evaluate(() => { window.__nsweb.engine.requestConsent({ peerOrigin: new URL(urls["snap-fl"]).host, peerLabel: "Florida SNAP screener", requestText: "Is a household of 3 with $3,300 a month likely to qualify? (only the fields the navigator's agent puts in this request are sent)" }); });
   await page.waitForSelector(".ns-consent");
   await shot(page, "06-runtime-peer-consent.png", { locator: page.locator("#assistant") });
   await page.click(".ns-consent [data-d=decline]");
