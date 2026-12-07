@@ -1,0 +1,69 @@
+{
+  "brand": "{{BRAND}}",
+  "networks": [
+    {
+      "name": "{{NETWORK}}",
+      "front_man": "{{FRONT_MAN}}",
+      "hocon": "./{{NETWORK}}.network.json",
+      "description": "{{DESCRIPTION}}",
+      "tags": ["agentified-website", "benefits-screener", "unofficial"],
+      "sample_queries": {{SAMPLE_QUERIES_JSON}}
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only. This program site calls no other sites. Its shared reads run on its own origin through bridge/action-bridge.html."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "{{NETWORK}}",
+    "front_man": "{{FRONT_MAN}}",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "{{THEME}}"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "{{NETWORK}}",
+        "front_man": "{{FRONT_MAN}}",
+        "aliases": ["{{NETWORK}}", "{{FRONT_MAN}}"],
+        "url": "{{NETWORK}}"
+      }
+    ],
+    "imports": [],
+    "link_updates": { "mode": "browser-local" }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": {{AGENT_TOOLS_JSON}}
+  },
+  "x_switchboard": {
+    "role": "program",
+    "kit_version": "0.1.0",
+    "program_id": "{{ID}}",
+    "unofficial": true,
+    "rules": "./rules.json",
+    "accepts": {{ACCEPTS_MAP_JSON}}
+  }
+}

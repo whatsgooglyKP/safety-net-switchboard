@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "networks": {
+    "safety_net_navigator": {}
+  }
+}

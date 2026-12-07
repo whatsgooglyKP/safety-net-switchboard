@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "safety_net_navigator",
+      "front_man": "navigator_agent",
+      "aliases": [
+        "safety_net_navigator",
+        "navigator_agent"
+      ],
+      "url": "safety_net_navigator"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "safety-net-switchboard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Unofficial benefits screener built on the Worldwide Agentic Web MVP Profile 0.3: a navigator site that consults separate Florida SNAP, WIC, Lifeline and LIHEAP sites as cross-site peers.",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "generate": "node tools/generate.mjs",
+    "build:production": "node tools/generate.mjs --env production",
+    "serve": "node tools/serve-all.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check": "node tools/check-all.mjs",
+    "e2e": "node tools/e2e.mjs",
+    "new-program": "node program-kit/new-program.mjs"
+  },
+  "devDependencies": { "playwright": "1.57.0" }
+}

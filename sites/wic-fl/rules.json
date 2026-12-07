@@ -1,0 +1,53 @@
+{
+  "program": "Florida WIC",
+  "program_id": "wic-fl",
+  "jurisdiction": "Florida",
+  "unofficial": true,
+  "who_it_is_for": "Pregnant women, new moms (postpartum or breastfeeding), infants and children under 5 in Florida. WIC gives healthy foods, nutrition advice and breastfeeding support. The Florida Department of Health runs it through county health departments.",
+  "checked": "2026-12-06",
+  "sources": [
+    { "id": "fr-wic-2026", "title": "USDA FNS: WIC Income Eligibility Guidelines 2026-2027 (Federal Register, 91 FR 23050, April 29, 2026)", "url": "https://www.fns.usda.gov/wic/fr-042926", "effective": "2026-07-01 to 2027-06-30", "checked": "2026-12-06" },
+    { "id": "fl-doh-wic", "title": "Florida Department of Health: WIC Eligibility and General Information (revised June 26, 2026)", "url": "https://www.floridahealth.gov/programs-and-services/wic/wic-eligibility.html", "effective": "2026-07-01 to 2027-06-30", "checked": "2026-12-06" },
+    { "id": "fns-wic-faq", "title": "USDA: WIC Frequently Asked Questions (185% rule, automatic income eligibility)", "url": "https://www.fns.usda.gov/wic/faqs", "effective": "2026-07-01 to 2027-06-30", "checked": "2026-12-06" }
+  ],
+  "screen": {
+    "kind": "income_threshold",
+    "limit_key": "income_limit",
+    "limit_basis": "monthly",
+    "size_adders": ["expected_babies"],
+    "category_gate": {
+      "inputs": ["pregnant_women", "new_moms", "children_under_5"],
+      "reason": "WIC is only for pregnant women, new moms (postpartum or breastfeeding) and children under 5, and this household has none."
+    },
+    "categorical": {
+      "programs": ["snap", "medicaid", "tanf"],
+      "labels": { "snap": "SNAP (Food Assistance)", "medicaid": "Medicaid", "tanf": "Temporary Cash Assistance (TANF)" },
+      "reason": "Florida WIC counts you as income-eligible when someone gets Medicaid, Temporary Cash Assistance or Food Assistance."
+    },
+    "headlines": {
+      "likely_eligible": "Likely income-eligible for WIC",
+      "likely_not_eligible": "Income is over the WIC limit"
+    }
+  },
+  "periods": [
+    {
+      "name": "2026-2027 WIC year",
+      "effective_from": "2026-07-01",
+      "effective_to": "2027-06-30",
+      "income_limit": { "by_size": [2461, 3337, 4212, 5088, 5964, 6839, 7715, 8591], "each_additional": 876, "basis": "gross monthly income, 185% of the 2026 HHS poverty guidelines" },
+      "income_limit_annual": { "by_size": [29526, 40034, 50542, 61050, 71558, 82066, 92574, 103082], "each_additional": 10508 },
+      "fpg_check": { "year": 2026, "percent": 185, "table": "income_limit_annual" },
+      "benefit": { "label": "What WIC gives", "text": "Healthy foods each month on a WIC card, nutrition advice and breastfeeding support, at no cost." },
+      "sources": ["fr-wic-2026", "fl-doh-wic", "fns-wic-faq"],
+      "unverified": []
+    }
+  ],
+  "notes": [
+    "Each unborn baby counts as one more person in the household.",
+    "A WIC clinic also checks nutrition risk at a free visit. This screener only checks income and who the program is for.",
+    "For a household of more than 8, Florida asks you to call your local WIC office."
+  ],
+  "next_steps": [
+    { "text": "Read Florida WIC eligibility and find your county WIC office", "url": "https://www.floridahealth.gov/programs-and-services/wic/wic-eligibility.html" }
+  ]
+}

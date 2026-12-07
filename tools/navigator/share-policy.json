@@ -1,0 +1,31 @@
+{
+  "comment": "What the navigator may share with each program site, by action. true passes a field; a list passes only those values of an array field. Everything else stays in the visitor's browser. The navigator also drops any field the program's own manifest does not accept.",
+  "snap-fl": {
+    "check_eligibility": {
+      "household_size": true, "monthly_gross_income": true, "monthly_earned_income": true,
+      "has_elderly_or_disabled": true, "monthly_dependent_care": true,
+      "monthly_medical_costs_elderly_disabled": true, "monthly_housing_cost": true,
+      "pays_heating_or_cooling": true
+    },
+    "find_snap_stores": { "zip": true }
+  },
+  "wic-fl": {
+    "check_eligibility": {
+      "household_size": true, "expected_babies": true, "monthly_gross_income": true,
+      "pregnant_women": true, "new_moms": true, "children_under_5": true,
+      "current_benefits": ["snap", "medicaid", "tanf"]
+    }
+  },
+  "lifeline": {
+    "check_eligibility": {
+      "household_size": true, "monthly_gross_income": true,
+      "current_benefits": ["snap", "medicaid", "ssi", "public_housing", "veterans_pension"]
+    }
+  },
+  "liheap-fl": {
+    "check_eligibility": {
+      "household_size": true, "monthly_gross_income": true, "pays_heating_or_cooling": true,
+      "current_benefits": ["snap", "tanf", "ssi"]
+    }
+  }
+}

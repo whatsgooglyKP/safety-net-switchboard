@@ -1,0 +1,284 @@
+{
+  "program": "Florida SNAP (Food Assistance)",
+  "program_id": "snap-fl",
+  "jurisdiction": "Florida",
+  "unofficial": true,
+  "who_it_is_for": "Florida households with low income, to buy groceries. Florida's Department of Children and Families (DCF) runs it as Food Assistance.",
+  "checked": "2026-12-06",
+  "sources": [
+    {
+      "id": "fns-cola-fy27",
+      "title": "USDA FNS: SNAP Cost-of-Living Adjustment (COLA) Information, FY 2027 standards, allotments and deductions",
+      "url": "https://www.fns.usda.gov/snap/allotment/cola",
+      "effective": "2026-10-01 to 2027-09-30",
+      "checked": "2026-12-06"
+    },
+    {
+      "id": "fns-fy27-allot-pdf",
+      "title": "USDA FNS: SNAP FY 2027 Maximum Allotments and Deductions (PDF)",
+      "url": "https://www.fns.usda.gov/sites/default/files/resource-files/snap-fy27maximumAllotments-deductions.pdf",
+      "effective": "2026-10-01 to 2027-09-30",
+      "checked": "2026-12-06"
+    },
+    {
+      "id": "fns-cola-fy26",
+      "title": "USDA FNS: SNAP FY 2026 Cost-of-Living Adjustments memo (Aug 13, 2025)",
+      "url": "https://www.fns.usda.gov/snap/allotment/cola/fy26",
+      "effective": "2025-10-01 to 2026-09-30",
+      "checked": "2026-12-06"
+    },
+    {
+      "id": "fns-fy26-allot-pdf",
+      "title": "USDA FNS: SNAP FY 2026 Maximum Allotments and Deductions (PDF)",
+      "url": "https://www.fns.usda.gov/sites/default/files/resource-files/snap-fy26maximumAllotments-deductions.pdf",
+      "effective": "2025-10-01 to 2026-09-30",
+      "checked": "2026-12-06"
+    },
+    {
+      "id": "fns-fy26-min-pdf",
+      "title": "USDA FNS: SNAP FY 2026 Minimum Allotments (PDF)",
+      "url": "https://www.fns.usda.gov/sites/default/files/resource-files/snap-fy26MinimumAllotments.pdf",
+      "effective": "2025-10-01 to 2026-09-30",
+      "checked": "2026-12-06"
+    },
+    {
+      "id": "fns-sua-fy26",
+      "title": "USDA FNS: SNAP FY 2026 Standard Utility Allowances by State (XLSX, Florida row)",
+      "url": "https://www.fns.usda.gov/sites/default/files/resource-files/2026-05-21-SUA-Table-FY26.xlsx",
+      "effective": "2025-10-01 to 2026-09-30",
+      "checked": "2026-12-06"
+    },
+    {
+      "id": "dcf-chart-2024",
+      "title": "Florida DCF: Food Assistance Program fact sheet with 200% gross income chart (method: 200% limit = 2 x the 100% net limit)",
+      "url": "https://www.myflfamilies.com/documents/30896.pdf",
+      "effective": "chart effective 2024-10-01 (used for the method only)",
+      "checked": "2026-12-06"
+    },
+    {
+      "id": "ecfr-273-9",
+      "title": "7 CFR 273.9: income and deductions (20% earned income deduction, standard deduction, medical over $35, excess shelter)",
+      "url": "https://www.ecfr.gov/current/title-7/subtitle-B/chapter-II/subchapter-C/part-273/section-273.9",
+      "effective": "current regulation",
+      "checked": "2026-12-06"
+    },
+    {
+      "id": "ecfr-273-10",
+      "title": "7 CFR 273.10(e): net income, excess shelter at 50% of income, benefit = max allotment minus 30% of net income, minimum benefit",
+      "url": "https://www.law.cornell.edu/cfr/text/7/273.10",
+      "effective": "current regulation",
+      "checked": "2026-12-06"
+    },
+    {
+      "id": "usda-retailers",
+      "title": "USDA FNS SNAP retailer locations (ArcGIS layer owned by FNS_SNAP_RPMD)",
+      "url": "https://services1.arcgis.com/RLQu0rK7h4kbsBq5/arcgis/rest/services/snap_retailer_location_data/FeatureServer/0",
+      "effective": "live data",
+      "checked": "2026-12-06"
+    }
+  ],
+  "formula": {
+    "earned_income_deduction_rate": 0.2,
+    "benefit_reduction_rate": 0.3,
+    "medical_deduction_threshold": 35,
+    "shelter_share_of_income": 0.5,
+    "rounding": "30% of net income rounded up to the next dollar (7 CFR 273.10(e)(2)(ii)(A)(1)). Florida may use the other allowed rounding, so the estimate can differ by about $1.",
+    "sources": [
+      "ecfr-273-9",
+      "ecfr-273-10"
+    ]
+  },
+  "periods": [
+    {
+      "name": "FY 2026",
+      "effective_from": "2025-10-01",
+      "effective_to": "2026-09-30",
+      "net_limit_100": {
+        "by_size": [
+          1305,
+          1763,
+          2221,
+          2680,
+          3138,
+          3596,
+          4055,
+          4513
+        ],
+        "each_additional": 459
+      },
+      "gross_limit_130": {
+        "by_size": [
+          1696,
+          2292,
+          2888,
+          3483,
+          4079,
+          4675,
+          5271,
+          5867
+        ],
+        "each_additional": 596
+      },
+      "florida_gross_limit_200": {
+        "by_size": [
+          2610,
+          3526,
+          4442,
+          5360,
+          6276,
+          7192,
+          8110,
+          9026
+        ],
+        "each_additional": 918,
+        "derived": "2 x the FNS 100% net limit, the method DCF's own 2024 chart uses"
+      },
+      "max_allotment": {
+        "by_size": [
+          298,
+          546,
+          785,
+          994,
+          1183,
+          1421,
+          1571,
+          1789
+        ],
+        "each_additional": 218
+      },
+      "min_benefit_1_2_people": 24,
+      "standard_deduction": {
+        "by_size": [
+          209,
+          209,
+          209,
+          223,
+          261,
+          299
+        ],
+        "each_additional": 0
+      },
+      "excess_shelter_cap": 744,
+      "asset_limit": 3000,
+      "asset_limit_elderly_disabled": 4500,
+      "florida_sua": {
+        "heating_cooling": 430,
+        "basic": 348,
+        "phone": 56
+      },
+      "sources": [
+        "fns-cola-fy26",
+        "fns-fy26-allot-pdf",
+        "fns-fy26-min-pdf",
+        "fns-sua-fy26",
+        "dcf-chart-2024",
+        "ecfr-273-9",
+        "ecfr-273-10"
+      ],
+      "unverified": [
+        "Florida's 200% gross limits are derived (2 x the FNS 100% net limit, DCF's 2024 method). TODO: confirm against a current DCF chart."
+      ]
+    },
+    {
+      "name": "FY 2027",
+      "effective_from": "2026-10-01",
+      "effective_to": "2027-09-30",
+      "net_limit_100": {
+        "by_size": [
+          1330,
+          1804,
+          2277,
+          2750,
+          3224,
+          3697,
+          4170,
+          4644
+        ],
+        "each_additional": 474
+      },
+      "gross_limit_130": {
+        "by_size": [
+          1729,
+          2345,
+          2960,
+          3575,
+          4191,
+          4806,
+          5421,
+          6037
+        ],
+        "each_additional": 616
+      },
+      "florida_gross_limit_200": {
+        "by_size": [
+          2660,
+          3608,
+          4554,
+          5500,
+          6448,
+          7394,
+          8340,
+          9288
+        ],
+        "each_additional": 948,
+        "derived": "2 x the FNS 100% net limit, the method DCF's own 2024 chart uses"
+      },
+      "max_allotment": {
+        "by_size": [
+          306,
+          562,
+          808,
+          1023,
+          1217,
+          1463,
+          1616,
+          1841
+        ],
+        "each_additional": 225,
+        "each_additional_note": "FNS lists $225 per added person for sizes 9 to 17; this site screens up to 17."
+      },
+      "max_household_size": 17,
+      "min_benefit_1_2_people": 25,
+      "standard_deduction": {
+        "by_size": [
+          217,
+          217,
+          217,
+          229,
+          268,
+          308
+        ],
+        "each_additional": 0
+      },
+      "excess_shelter_cap": 769,
+      "asset_limit": 3000,
+      "asset_limit_elderly_disabled": 4750,
+      "florida_sua": null,
+      "sources": [
+        "fns-cola-fy27",
+        "fns-fy27-allot-pdf",
+        "dcf-chart-2024",
+        "ecfr-273-9",
+        "ecfr-273-10"
+      ],
+      "unverified": [
+        "Florida's 200% gross limits are derived (2 x the FNS 100% net limit, DCF's 2024 method). TODO: confirm against a current DCF chart.",
+        "Florida's FY 2027 standard utility allowance is not published on the FNS page yet. TODO: add it. Until then the benefit estimate leaves the utility allowance out, which can make it lower than the real amount."
+      ]
+    }
+  ],
+  "notes": [
+    "Most Florida households have no asset test. A household over the 200% limit with someone 60 or older or disabled can still qualify on net income, with an asset limit.",
+    "This screener does not check work rules, student rules, immigration status or past disqualifications. DCF checks those."
+  ],
+  "next_steps": [
+    {
+      "text": "Read about Food Assistance on the Florida DCF site",
+      "url": "https://www.myflfamilies.com/services/public-assistance/supplemental-nutrition-assistance-program-snap"
+    },
+    {
+      "text": "Apply online with MyACCESS",
+      "url": "https://myaccess.myflfamilies.com/"
+    }
+  ]
+}

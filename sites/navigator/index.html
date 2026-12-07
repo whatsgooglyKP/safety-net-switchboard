@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Safety Net Switchboard: an unofficial benefits screener for Florida families</title>
+    <meta name="description" content="Answer a few questions once. Separate SNAP, WIC, Lifeline and LIHEAP agent sites each check their own published rules, and see only what you allow.">
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="navigator.css">
+    <link rel="stylesheet" href="assistant.css">
+    <script type="module" src="js/switchboard.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body style="--brand: #0f5e5a">
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="unofficial" role="note"><strong>Unofficial screener.</strong> Not a government website and not affiliated with any agency. Results are estimates from published rules. Only the agencies that run these programs can decide.</div>
+    <header class="site-header">
+      <p class="eyebrow">Safety Net Switchboard</p>
+      <h1>See which help your family may qualify for, in one place</h1>
+      <p class="lede">Answer once. Four separate program sites, for SNAP food assistance, WIC, the Lifeline phone discount and LIHEAP energy help, each check their own published rules. Each one sees only the answers it needs, and only after you allow it.</p>
+    </header>
+    <main id="main">
+      <section aria-labelledby="intake-heading">
+        <h2 id="intake-heading">Tell us about your household</h2>
+        <p class="small muted">We never ask your name, address, Social Security number or contact details. Your answers stay in this browser tab until you allow a program site to see the parts it needs.</p>
+        <form id="intake" novalidate>
+          <fieldset>
+            <legend>Who lives with you</legend>
+            <label>People in your household <span class="hint">who live with you and share food, counting you. Don't count unborn babies.</span>
+              <input name="household_size" type="number" min="1" max="20" inputmode="numeric" required></label>
+            <label class="check"><input name="has_elderly_or_disabled" type="checkbox"> Someone is 60 or older, or has a disability</label>
+            <div class="row">
+              <label>Pregnant now <input name="pregnant_women" type="number" min="0" max="20" value="0"></label>
+              <label>Babies expected <span class="hint">twins count as 2</span><input name="expected_babies" type="number" min="0" max="20" value="0"></label>
+              <label>Had a baby in the last 12 months <input name="new_moms" type="number" min="0" max="20" value="0"></label>
+              <label>Children under 5 <input name="children_under_5" type="number" min="0" max="20" value="0"></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Money each month, before taxes</legend>
+            <div class="row">
+              <label>Pay from work <input name="monthly_earned_income" type="number" min="0" step="1" inputmode="decimal" placeholder="0"></label>
+              <label>Other income <span class="hint">Social Security, SSI, child support, unemployment</span><input name="monthly_other_income" type="number" min="0" step="1" inputmode="decimal" placeholder="0"></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Costs each month</legend>
+            <div class="row">
+              <label>Rent or mortgage <input name="monthly_housing_cost" type="number" min="0" step="1" placeholder="0"></label>
+              <label>Child or dependent care <span class="hint">so an adult can work or train</span><input name="monthly_dependent_care" type="number" min="0" step="1" placeholder="0"></label>
+              <label>Medical costs <span class="hint">only for someone 60+ or disabled</span><input name="monthly_medical_costs_elderly_disabled" type="number" min="0" step="1" placeholder="0"></label>
+            </div>
+            <label class="check"><input name="pays_heating_or_cooling" type="checkbox"> We pay our own electric or gas bill for heating or cooling</label>
+          </fieldset>
+          <fieldset>
+            <legend>Benefits someone in your household gets now</legend>
+            <div class="checks">
+              <label class="check"><input type="checkbox" name="current_benefits" value="snap"> SNAP (Food Assistance)</label>
+              <label class="check"><input type="checkbox" name="current_benefits" value="medicaid"> Medicaid</label>
+              <label class="check"><input type="checkbox" name="current_benefits" value="ssi"> SSI</label>
+              <label class="check"><input type="checkbox" name="current_benefits" value="tanf"> Temporary Cash Assistance (TANF)</label>
+              <label class="check"><input type="checkbox" name="current_benefits" value="public_housing"> Public housing</label>
+              <label class="check"><input type="checkbox" name="current_benefits" value="veterans_pension"> Veterans Pension or Survivors Benefit</label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Optional</legend>
+            <label>ZIP code <span class="hint">only to find stores that take SNAP, and only if you allow it</span><input name="zip" type="text" inputmode="numeric" maxlength="5" autocomplete="off"></label>
+          </fieldset>
+          <p id="form-error" class="error-text" role="alert"></p>
+          <div class="form-actions">
+            <button type="submit" class="primary big">Check my programs</button>
+            <button type="button" id="clear">Clear my answers</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="results-section" aria-labelledby="results-heading" hidden>
+        <h2 id="results-heading">Your results</h2>
+        <div id="plan" class="plan" aria-live="polite"></div>
+        <div id="cards" class="cards"></div>
+        <details class="activity">
+          <summary>Every site this page contacted</summary>
+          <ol id="activity"></ol>
+        </details>
+      </section>
+
+      <section aria-labelledby="how-heading">
+        <h2 id="how-heading">How it works</h2>
+        <ol>
+          <li>Your answers stay in this tab.</li>
+          <li>For each program site, a card shows exactly what it will receive. Nothing is sent until you allow it.</li>
+          <li>Each program site checks its own published rules with its own code, on its own website. No AI does the math.</li>
+          <li>You get plain-language results, with sources, the dates the rules apply, and the official place to apply.</li>
+        </ol>
+        <p>The program sites:</p>
+        <ul id="directory"></ul>
+      </section>
+
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask the navigator</h2>
+        <p>Ask what your results mean, what to apply for first, or a question for one program. The navigator can ask each program site's own agent, after you allow it on a card.</p>
+        <p class="assistant-note">Your messages, and the answers on this page that it reads, go to the AI provider you choose in the settings below. The provider key stays in this browser and is never sent to the program sites.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <p>Safety Net Switchboard is an unofficial, open-source screener built for the Open Agentic Web Challenge. It is not a government service, uses no agency logos, and keeps no records. MIT License.</p>
+    </footer>
+  </body>
+</html>

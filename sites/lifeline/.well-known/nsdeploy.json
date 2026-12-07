@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "lifeline_screener",
+      "front_man": "lifeline_agent",
+      "aliases": [
+        "lifeline_screener",
+        "lifeline_agent"
+      ],
+      "url": "lifeline_screener"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

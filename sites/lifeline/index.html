@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lifeline screener (unofficial screener) · Safety Net Switchboard</title>
+    <meta name="description" content="Unofficial screener for Lifeline, the phone or internet discount: 135% of the 2026 poverty guidelines, or SNAP, Medicaid, SSI, public housing or a Veterans Pension.">
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="assistant.css">
+    <script type="module" src="js/page.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body style="--brand: #1d4f8a">
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="unofficial" role="note"><strong>Unofficial screener.</strong> Not a government website and not affiliated with any agency. Results are estimates from published rules. Only the agency that runs Lifeline can decide.</div>
+    <header class="site-header">
+      <p class="eyebrow">Safety Net Switchboard · program site</p>
+      <h1>Lifeline screener</h1>
+      <p class="lede" id="who"></p>
+      <p class="benefit" id="benefit"></p>
+    </header>
+    <main id="main">
+      <section aria-labelledby="limits-heading">
+        <h2 id="limits-heading">Income limits in effect today</h2>
+        <p id="period">Loading the rules…</p>
+        <div id="limits" class="table-wrap"></div>
+        <div id="unverified"></div>
+      </section>
+      <section aria-labelledby="next-heading">
+        <h2 id="next-heading">How to apply</h2>
+        <ul id="next"></ul>
+        <ul id="notes" class="notes"></ul>
+      </section>
+      <section aria-labelledby="sources-heading">
+        <h2 id="sources-heading">Where these numbers come from</h2>
+        <ol id="sources" class="sources"></ol>
+        <p>Every number this site uses is in <a href="rules.json">rules.json</a>, with its source and effective date.</p>
+      </section>
+      <section aria-labelledby="agents-heading">
+        <h2 id="agents-heading">For other agent sites</h2>
+        <p>This site publishes an open agent network at <code id="network-url"></code>. Other agent sites, such as a family's navigator, may run it in their visitor's browser after the visitor agrees. Its shared actions only read and store nothing. They accept only these fields: <span id="accepts"></span>.</p>
+      </section>
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask the Lifeline screener</h2>
+        <p>Ask whether your household is likely to qualify for the Lifeline phone or internet discount, and how to apply.</p>
+        <p class="assistant-note">Your messages go to the AI provider you choose in the settings below. The assistant never does the math itself: this site's own code screens with the published rules.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <p>Part of <a href="http://127.0.0.1:8180/">Safety Net Switchboard</a>, an unofficial, open-source screener. No agency logos, no tracking, no sign-in. MIT License.</p>
+    </footer>
+  </body>
+</html>

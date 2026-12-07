@@ -1,0 +1,105 @@
+[
+  {
+    "id": "snap-fl",
+    "label": "Florida SNAP screener",
+    "short": "SNAP",
+    "purpose": "check SNAP food assistance with Florida's published income limits and estimate a monthly benefit",
+    "network": "fl_snap_screener",
+    "network_url": "http://localhost:8081/fl_snap_screener",
+    "tool_name": "fl_snap_screener",
+    "base_url": "http://localhost:8081",
+    "host": "localhost:8081",
+    "page_url": "http://localhost:8081/",
+    "share": {
+      "check_eligibility": {
+        "household_size": true,
+        "monthly_gross_income": true,
+        "monthly_earned_income": true,
+        "has_elderly_or_disabled": true,
+        "monthly_dependent_care": true,
+        "monthly_medical_costs_elderly_disabled": true,
+        "monthly_housing_cost": true,
+        "pays_heating_or_cooling": true
+      },
+      "find_snap_stores": {
+        "zip": true
+      }
+    }
+  },
+  {
+    "id": "wic-fl",
+    "label": "Florida WIC screener",
+    "short": "WIC",
+    "purpose": "check WIC with the 2026-2027 income limits for pregnant women, new moms and children under 5",
+    "network": "fl_wic_screener",
+    "network_url": "http://localhost:8082/fl_wic_screener",
+    "tool_name": "fl_wic_screener",
+    "base_url": "http://localhost:8082",
+    "host": "localhost:8082",
+    "page_url": "http://localhost:8082/",
+    "share": {
+      "check_eligibility": {
+        "household_size": true,
+        "expected_babies": true,
+        "monthly_gross_income": true,
+        "pregnant_women": true,
+        "new_moms": true,
+        "children_under_5": true,
+        "current_benefits": [
+          "snap",
+          "medicaid",
+          "tanf"
+        ]
+      }
+    }
+  },
+  {
+    "id": "lifeline",
+    "label": "Lifeline screener",
+    "short": "Lifeline",
+    "purpose": "check the Lifeline phone or internet discount at 135% of the poverty guidelines or through other benefits",
+    "network": "lifeline_screener",
+    "network_url": "http://localhost:8083/lifeline_screener",
+    "tool_name": "lifeline_screener",
+    "base_url": "http://localhost:8083",
+    "host": "localhost:8083",
+    "page_url": "http://localhost:8083/",
+    "share": {
+      "check_eligibility": {
+        "household_size": true,
+        "monthly_gross_income": true,
+        "current_benefits": [
+          "snap",
+          "medicaid",
+          "ssi",
+          "public_housing",
+          "veterans_pension"
+        ]
+      }
+    }
+  },
+  {
+    "id": "liheap-fl",
+    "label": "Florida LIHEAP screener",
+    "short": "LIHEAP",
+    "purpose": "check LIHEAP home energy help with FloridaCommerce's posted income limits",
+    "network": "fl_liheap_screener",
+    "network_url": "http://localhost:8084/fl_liheap_screener",
+    "tool_name": "fl_liheap_screener",
+    "base_url": "http://localhost:8084",
+    "host": "localhost:8084",
+    "page_url": "http://localhost:8084/",
+    "share": {
+      "check_eligibility": {
+        "household_size": true,
+        "monthly_gross_income": true,
+        "pays_heating_or_cooling": true,
+        "current_benefits": [
+          "snap",
+          "tanf",
+          "ssi"
+        ]
+      }
+    }
+  }
+]

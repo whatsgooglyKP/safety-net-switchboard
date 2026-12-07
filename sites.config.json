@@ -1,0 +1,124 @@
+{
+  "comment": "Where each site lives. tools/generate.mjs writes these URLs into the navigator's network, manifest and program directory. Production URLs are placeholders until Kevin approves hosting.",
+  "environments": {
+    "local": {
+      "navigator": "http://127.0.0.1:8180",
+      "snap-fl": "http://localhost:8081",
+      "wic-fl": "http://localhost:8082",
+      "lifeline": "http://localhost:8083",
+      "liheap-fl": "http://localhost:8084"
+    },
+    "production": {
+      "navigator": "https://TODO-navigator.example",
+      "snap-fl": "https://TODO-snap.example",
+      "wic-fl": "https://TODO-wic.example",
+      "lifeline": "https://TODO-lifeline.example",
+      "liheap-fl": "https://TODO-liheap.example"
+    }
+  },
+  "navigator": {
+    "id": "navigator",
+    "folder": "sites/navigator",
+    "network": "safety_net_navigator",
+    "front_man": "navigator_agent",
+    "port": 8080,
+    "host": "127.0.0.1"
+  },
+  "programs": [
+    {
+      "id": "snap-fl",
+      "folder": "sites/snap-fl",
+      "port": 8081,
+      "network": "fl_snap_screener",
+      "front_man": "snap_agent",
+      "brand": "Florida SNAP Screener (unofficial)",
+      "title": "Florida SNAP screener",
+      "short": "SNAP",
+      "program_name": "Florida SNAP (Food Assistance)",
+      "theme": "#2d6a2f",
+      "description": "Unofficial screener for Florida SNAP (Food Assistance): income limits, a benefit estimate from the federal formula, and SNAP stores near a ZIP code.",
+      "assistant_sentence": "Ask about Florida's SNAP income limits, get a benefit estimate for your household, or find stores that take SNAP near a ZIP code.",
+      "purpose": "check SNAP food assistance with Florida's published income limits and estimate a monthly benefit",
+      "required": ["household_size", "monthly_gross_income"],
+      "extra_how": "- For stores that take SNAP, call website_find_snap_stores with only the 5-digit ZIP code.\n",
+      "sample_queries": [
+        "What is the SNAP income limit in Florida for a family of 3?",
+        "We are 3 people with $2,100 a month from work and $900 rent, and we pay for electric. About how much SNAP could we get?",
+        "Which stores take SNAP in ZIP code 32726?",
+        "Can you submit my SNAP application for me?"
+      ]
+    },
+    {
+      "id": "wic-fl",
+      "folder": "sites/wic-fl",
+      "port": 8082,
+      "network": "fl_wic_screener",
+      "front_man": "wic_agent",
+      "brand": "Florida WIC Screener (unofficial)",
+      "title": "Florida WIC screener",
+      "short": "WIC",
+      "program_name": "Florida WIC",
+      "theme": "#5a3d8a",
+      "description": "Unofficial screener for Florida WIC: who it is for, the 2026-2027 income limits, and automatic income eligibility through SNAP, Medicaid or TANF.",
+      "assistant_sentence": "Ask who WIC is for, what the income limits are this year, or whether your household is likely income-eligible.",
+      "purpose": "check WIC with the 2026-2027 income limits for pregnant women, new moms and children under 5",
+      "accepts": ["household_size", "expected_babies", "monthly_gross_income", "pregnant_women", "new_moms", "children_under_5", "current_benefits", "as_of"],
+      "required": ["household_size", "monthly_gross_income"],
+      "extra_how": "",
+      "sample_queries": [
+        "Who can get WIC in Florida?",
+        "I'm pregnant with one baby, we are 2 people now, and we make $3,500 a month. Are we under the WIC limit?",
+        "Does getting Medicaid make me income-eligible for WIC?",
+        "Can you book my WIC appointment?"
+      ]
+    },
+    {
+      "id": "lifeline",
+      "folder": "sites/lifeline",
+      "port": 8083,
+      "network": "lifeline_screener",
+      "front_man": "lifeline_agent",
+      "brand": "Lifeline Screener (unofficial)",
+      "title": "Lifeline screener",
+      "short": "Lifeline",
+      "program_name": "Lifeline (phone or internet discount)",
+      "theme": "#1d4f8a",
+      "description": "Unofficial screener for Lifeline, the phone or internet discount: 135% of the 2026 poverty guidelines, or SNAP, Medicaid, SSI, public housing or a Veterans Pension.",
+      "assistant_sentence": "Ask whether your household is likely to qualify for the Lifeline phone or internet discount, and how to apply.",
+      "purpose": "check the Lifeline phone or internet discount at 135% of the poverty guidelines or through other benefits",
+      "accepts": ["household_size", "monthly_gross_income", "current_benefits", "as_of"],
+      "required": ["household_size", "monthly_gross_income"],
+      "extra_how": "",
+      "sample_queries": [
+        "What is the Lifeline income limit for 4 people?",
+        "We are 3 people making $2,800 a month. Do we qualify for Lifeline?",
+        "I get SSI. Am I eligible for Lifeline?",
+        "Can you sign me up with a phone company?"
+      ]
+    },
+    {
+      "id": "liheap-fl",
+      "folder": "sites/liheap-fl",
+      "port": 8084,
+      "network": "fl_liheap_screener",
+      "front_man": "liheap_agent",
+      "brand": "Florida LIHEAP Screener (unofficial)",
+      "title": "Florida LIHEAP screener",
+      "short": "LIHEAP",
+      "program_name": "Florida LIHEAP (home energy help)",
+      "theme": "#8a4510",
+      "description": "Unofficial screener for Florida LIHEAP home energy help: 60% of Florida State Median Income, or SNAP, TANF or SSI.",
+      "assistant_sentence": "Ask whether your household is likely to qualify for help with a heating or cooling bill, and where to apply.",
+      "purpose": "check LIHEAP home energy help with FloridaCommerce's posted income limits",
+      "accepts": ["household_size", "monthly_gross_income", "pays_heating_or_cooling", "current_benefits", "as_of"],
+      "required": ["household_size", "monthly_gross_income"],
+      "extra_how": "",
+      "sample_queries": [
+        "What is the LIHEAP income limit in Florida for a family of 5?",
+        "We are 4 people with $4,600 a month and we pay our own electric bill. Could we get LIHEAP help?",
+        "How much help can LIHEAP give?",
+        "Can you pay my power bill for me?"
+      ]
+    }
+  ]
+}

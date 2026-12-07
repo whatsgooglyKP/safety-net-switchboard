@@ -1,0 +1,5 @@
+node_modules/
+# Copied from vendor/agentify-website/runtime by tools/generate.mjs; rebuilt on deploy.
+sites/*/runtime/
+logs/
+screenshots/

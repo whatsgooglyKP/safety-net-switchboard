@@ -1,0 +1,97 @@
+{
+  "brand": "Florida WIC Screener (unofficial)",
+  "networks": [
+    {
+      "name": "fl_wic_screener",
+      "front_man": "wic_agent",
+      "hocon": "./fl_wic_screener.network.json",
+      "description": "Unofficial screener for Florida WIC: who it is for, the 2026-2027 income limits, and automatic income eligibility through SNAP, Medicaid or TANF.",
+      "tags": [
+        "agentified-website",
+        "benefits-screener",
+        "unofficial"
+      ],
+      "sample_queries": [
+        "Who can get WIC in Florida?",
+        "I'm pregnant with one baby, we are 2 people now, and we make $3,500 a month. Are we under the WIC limit?",
+        "Does getting Medicaid make me income-eligible for WIC?",
+        "Can you book my WIC appointment?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only. This program site calls no other sites. Its shared reads run on its own origin through bridge/action-bridge.html."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "fl_wic_screener",
+    "front_man": "wic_agent",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#5a3d8a"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "fl_wic_screener",
+        "front_man": "wic_agent",
+        "aliases": [
+          "fl_wic_screener",
+          "wic_agent"
+        ],
+        "url": "fl_wic_screener"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_program_rules",
+      "check_eligibility"
+    ]
+  },
+  "x_switchboard": {
+    "role": "program",
+    "kit_version": "0.1.0",
+    "program_id": "wic-fl",
+    "unofficial": true,
+    "rules": "./rules.json",
+    "accepts": {
+      "check_eligibility": [
+        "household_size",
+        "expected_babies",
+        "monthly_gross_income",
+        "pregnant_women",
+        "new_moms",
+        "children_under_5",
+        "current_benefits",
+        "as_of"
+      ]
+    }
+  }
+}

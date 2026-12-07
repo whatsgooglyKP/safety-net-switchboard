@@ -1,0 +1,54 @@
+{
+  "program": "Florida LIHEAP (home energy help)",
+  "program_id": "liheap-fl",
+  "jurisdiction": "Florida",
+  "unofficial": true,
+  "who_it_is_for": "Florida households with low income that pay their own home heating or cooling bills. FloridaCommerce runs LIHEAP through local agencies, which pay the utility directly.",
+  "checked": "2026-12-06",
+  "sources": [
+    { "id": "flcommerce-liheap", "title": "FloridaCommerce: Low-Income Home Energy Assistance Program (60% of Florida State Median Income table)", "url": "https://floridajobs.org/community-development/Low-Income-Home-Energy-Assistance-Program", "effective": "as posted; the page does not print an effective date", "checked": "2026-12-06" },
+    { "id": "fl-liheap-faq", "title": "Florida LIHEAP portal (FloridaCommerce partner): FAQ, categorical eligibility through SNAP, TANF or SSI", "url": "https://floridaliheap.com/faq", "effective": "as posted", "checked": "2026-12-06" },
+    { "id": "liheapch-fl", "title": "LIHEAP Clearinghouse (HHS ACF): Florida profile, FY 2026 benefit amounts and program dates (updated 08/18/2026)", "url": "https://liheapch.acf.gov/profiles/Florida.htm", "effective": "FY 2026", "checked": "2026-12-06" }
+  ],
+  "screen": {
+    "kind": "income_threshold",
+    "limit_key": "income_limit_annual",
+    "limit_basis": "annual",
+    "required_answers": [
+      { "input": "pays_heating_or_cooling", "must_be": true, "reason": "LIHEAP helps households that pay their own home heating or cooling bill." }
+    ],
+    "categorical": {
+      "programs": ["snap", "tanf", "ssi"],
+      "labels": { "snap": "SNAP", "tanf": "Temporary Cash Assistance (TANF)", "ssi": "Supplemental Security Income (SSI)" },
+      "reason": "Florida LIHEAP counts a household as income-eligible when it gets SNAP, TANF or SSI."
+    },
+    "too_large_reason": "FloridaCommerce's table stops at 8 people. For a larger household, ask your local LIHEAP agency.",
+    "headlines": {
+      "likely_eligible": "Likely eligible for LIHEAP energy help",
+      "likely_not_eligible": "Income is over the LIHEAP limit"
+    }
+  },
+  "periods": [
+    {
+      "name": "FloridaCommerce table as posted (60% of State Median Income)",
+      "effective_from": null,
+      "effective_to": null,
+      "income_limit_annual": { "by_size": [32155, 42049, 51943, 61837, 71730, 81624, 83479, 85335], "each_additional": null, "basis": "gross household income, 60% of Florida State Median Income" },
+      "benefit": { "label": "Possible help", "text": "Heating or cooling help from $400 to $1,350, and crisis help up to $2,000 a year (FY 2026 amounts). Funds are limited and paid to the utility." },
+      "season": "Heating Oct 1 to Mar 31, cooling Apr 1 to Sep 30, crisis help all year (FY 2026 dates).",
+      "sources": ["flcommerce-liheap", "fl-liheap-faq", "liheapch-fl"],
+      "unverified": [
+        "FloridaCommerce's page does not say which federal fiscal year its income table is for. TODO: confirm the effective date with FloridaCommerce or the FFY 2027 state plan.",
+        "No verified limit for households of 9 or more. TODO: add from the FFY 2027 state plan."
+      ]
+    }
+  ],
+  "notes": [
+    "You must pay your own home heating or cooling bill, live in Florida, and have at least one household member who is a U.S. citizen, permanent resident or qualified alien.",
+    "Help depends on funds in your county. Apply through your local LIHEAP agency."
+  ],
+  "next_steps": [
+    { "text": "Read FloridaCommerce's LIHEAP page and find your local agency", "url": "https://floridajobs.org/community-development/Low-Income-Home-Energy-Assistance-Program" },
+    { "text": "Florida LIHEAP online portal", "url": "https://floridaliheap.com/faq" }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "fl_wic_screener",
+      "front_man": "wic_agent",
+      "aliases": [
+        "fl_wic_screener",
+        "wic_agent"
+      ],
+      "url": "fl_wic_screener"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

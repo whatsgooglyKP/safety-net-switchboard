@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "safety_net_navigator"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

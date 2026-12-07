@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "fl_snap_screener",
+      "front_man": "snap_agent",
+      "aliases": [
+        "fl_snap_screener",
+        "snap_agent"
+      ],
+      "url": "fl_snap_screener"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

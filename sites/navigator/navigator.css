@@ -1,0 +1,36 @@
+fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 14px; padding: 12px 14px; }
+legend { font-weight: 600; padding: 0 6px; }
+label { display: block; margin: 8px 0; font-weight: 500; }
+.hint { display: block; font-weight: 400; font-size: 14px; color: var(--muted); }
+input[type=number], input[type=text] { display: block; width: 100%; max-width: 260px; font: inherit; padding: 8px 10px; border: 1px solid #9aa4ae; border-radius: 6px; margin-top: 4px; }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 4px 18px; }
+.check { display: flex; gap: 8px; align-items: center; font-weight: 400; }
+.check input { width: 20px; height: 20px; }
+.checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+button { font: inherit; padding: 9px 16px; border-radius: 6px; border: 1px solid #8a949e; background: #fff; cursor: pointer; }
+button.primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+button.big { font-size: 19px; padding: 12px 22px; }
+.form-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.error-text { color: #a1241b; font-weight: 600; min-height: 1em; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items: start; }
+.slot { display: flex; flex-direction: column; gap: 10px; }
+.card { border: 1px solid var(--line); border-left: 6px solid #8a949e; border-radius: 8px; padding: 14px 16px; background: #fff; }
+.card h3 { margin: 6px 0 8px; font-size: 19px; }
+.card.consent { border-left-color: #b26b00; background: #fffaf0; }
+.card.consent.allowed, .card.consent.skipped { opacity: .75; }
+.card.result.good { border-left-color: #22753a; }
+.card.result.maybe { border-left-color: #b26b00; }
+.card.result.no { border-left-color: #8a949e; }
+.card.info { border-left-color: #1d4f8a; }
+.card.error { border-left-color: #a1241b; color: #7a1a13; }
+.chip { display: inline-block; margin: 0; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; letter-spacing: .02em; background: #e9ecef; }
+.chip.good { background: #dcf3e2; color: #155c2b; } .chip.maybe { background: #fff0d1; color: #6b4200; }
+.chip.no { background: #eceef0; color: #3d454d; } .chip.ask { background: #ffe3b3; color: #6b4200; } .chip.info { background: #dde8f6; color: #1d4f8a; }
+.sends { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 4px 0 8px; font-size: 15px; }
+.sends dt { color: var(--muted); } .sends dd { margin: 0; font-weight: 600; }
+.card-actions { display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+.estimate { background: var(--wash); padding: 8px 10px; border-radius: 6px; }
+.small { font-size: 14px; } .muted { color: var(--muted); } .label { font-weight: 600; margin: 8px 0 0; }
+.plan { background: #eef6f5; border: 1px solid #bcd9d6; border-radius: 8px; padding: 4px 16px; margin-bottom: 16px; }
+.plan:empty { display: none; }
+.activity { margin-top: 16px; }

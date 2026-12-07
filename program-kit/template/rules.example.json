@@ -1,0 +1,31 @@
+{
+  "program": "TODO: program name as people know it",
+  "program_id": "TODO-id",
+  "jurisdiction": "TODO: state or US",
+  "unofficial": true,
+  "who_it_is_for": "TODO: one plain sentence",
+  "checked": "TODO: YYYY-MM-DD you checked the sources",
+  "sources": [
+    { "id": "main", "title": "TODO: agency page title", "url": "https://TODO.gov/page", "effective": "TODO: effective dates as printed", "checked": "TODO: YYYY-MM-DD" }
+  ],
+  "screen": {
+    "kind": "income_threshold",
+    "limit_key": "income_limit_annual",
+    "limit_basis": "annual",
+    "categorical": { "programs": [], "labels": {}, "reason": "TODO: who counts as income-eligible through another program, from the source" },
+    "headlines": { "likely_eligible": "TODO", "likely_not_eligible": "TODO" }
+  },
+  "periods": [
+    {
+      "name": "TODO: period name",
+      "effective_from": "TODO: YYYY-MM-DD",
+      "effective_to": "TODO: YYYY-MM-DD",
+      "income_limit_annual": { "1": null, "2": null, "3": null, "4": null, "5": null, "6": null, "7": null, "8": null, "each_additional": null },
+      "benefit": { "label": "What it gives", "text": "TODO, from the source" },
+      "sources": ["main"],
+      "unverified": ["Every limit above is null until it is copied from the cited source. A null limit makes the screener answer 'cannot tell'."]
+    }
+  ],
+  "notes": [],
+  "next_steps": [{ "text": "TODO: how to apply with the agency", "url": "https://TODO.gov/apply" }]
+}

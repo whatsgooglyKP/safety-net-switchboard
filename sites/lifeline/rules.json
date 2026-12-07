@@ -1,0 +1,49 @@
+{
+  "program": "Lifeline (phone or internet discount)",
+  "program_id": "lifeline",
+  "jurisdiction": "United States (48 contiguous states, DC and territories)",
+  "unofficial": true,
+  "who_it_is_for": "Households with low income, or that get certain benefits, for a monthly discount on phone or internet service. The FCC's Lifeline program is run by USAC. Only one Lifeline benefit per household.",
+  "checked": "2026-12-06",
+  "sources": [
+    { "id": "usac-eligibility", "title": "USAC: Lifeline Consumer Eligibility (135% of the 2026 Federal Poverty Guidelines)", "url": "https://www.usac.org/lifeline/consumer-eligibility/", "effective": "2026 Federal Poverty Guidelines table", "checked": "2026-12-06" },
+    { "id": "lifeline-qualify", "title": "LifelineSupport.org (USAC): Do I Qualify?", "url": "https://www.lifelinesupport.org/do-i-qualify/", "effective": "2026 Federal Poverty Guidelines table", "checked": "2026-12-06" },
+    { "id": "usac-webinar-2026", "title": "USAC webinar, March 11, 2026: updated Lifeline income qualifications for 2026", "url": "https://www.usac.org/wp-content/uploads/lifeline/documents/training/2026/Lifeline-March-2026-Webinar-How-to-Apply-for-Lifeline.pdf", "effective": "announced 2026-03-11", "checked": "2026-12-06" },
+    { "id": "fcc-lifeline", "title": "FCC: Lifeline Support for Affordable Communications ($9.25 monthly discount)", "url": "https://www.fcc.gov/lifeline-consumers", "effective": "current", "checked": "2026-12-06" },
+    { "id": "cfr-54-409", "title": "47 CFR 54.409: consumer qualification for Lifeline (135% or SNAP, Medicaid, SSI, Federal Public Housing Assistance, Veterans and Survivors Pension)", "url": "https://www.ecfr.gov/current/title-47/chapter-I/subchapter-B/part-54/subpart-E/section-54.409", "effective": "current regulation", "checked": "2026-12-06" }
+  ],
+  "screen": {
+    "kind": "income_threshold",
+    "limit_key": "income_limit_annual",
+    "limit_basis": "annual",
+    "categorical": {
+      "programs": ["snap", "medicaid", "ssi", "public_housing", "veterans_pension"],
+      "labels": { "snap": "SNAP", "medicaid": "Medicaid", "ssi": "Supplemental Security Income (SSI)", "public_housing": "Federal Public Housing Assistance", "veterans_pension": "Veterans Pension or Survivors Benefit" },
+      "reason": "Lifeline counts you as eligible when someone in the household gets SNAP, Medicaid, SSI, Federal Public Housing Assistance or a Veterans Pension or Survivors Benefit."
+    },
+    "headlines": {
+      "likely_eligible": "Likely eligible for Lifeline",
+      "likely_not_eligible": "Income is over the Lifeline limit"
+    }
+  },
+  "periods": [
+    {
+      "name": "2026 Federal Poverty Guidelines table",
+      "effective_from": null,
+      "effective_to": null,
+      "income_limit_annual": { "by_size": [21546, 29214, 36882, 44550, 52218, 59886, 67554, 75222], "each_additional": 7668, "basis": "gross annual household income, 135% of the 2026 HHS poverty guidelines" },
+      "fpg_check": { "year": 2026, "percent": 135, "table": "income_limit_annual" },
+      "benefit": { "label": "Lifeline discount", "monthly_amount": 9.25, "text": "Up to $9.25 a month off one phone or internet plan (more on Tribal lands)." },
+      "sources": ["usac-eligibility", "lifeline-qualify", "usac-webinar-2026", "fcc-lifeline", "cfr-54-409"],
+      "unverified": ["USAC does not print an exact start date for its 2026 table; it announced the update on March 11, 2026. TODO: add the 2027 table when USAC posts it."]
+    }
+  ],
+  "notes": [
+    "Only one Lifeline benefit is allowed per household.",
+    "This screener does not check the higher Tribal lands benefit or the survivor (line separation) rules."
+  ],
+  "next_steps": [
+    { "text": "Check and apply at LifelineSupport.org (USAC)", "url": "https://www.lifelinesupport.org/do-i-qualify/" },
+    { "text": "Read the FCC's Lifeline page", "url": "https://www.fcc.gov/lifeline-consumers" }
+  ]
+}

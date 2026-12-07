@@ -1,0 +1,136 @@
+# Render Blueprint for five separate static sites, one origin each.
+# NOT DEPLOYED. Kevin approves hosting first. Before using it, put the real https URLs
+# in sites.config.json (environments.production); the build refuses TODO URLs.
+services:
+  - type: web
+    name: switchboard-navigator
+    runtime: static
+    buildCommand: node tools/generate.mjs --env production
+    staticPublishPath: ./sites/navigator
+    headers:
+      - path: /agent-manifest.json
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /safety_net_navigator.network.json
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /links.json
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /agent-mcp.json
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /.well-known/*
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /runtime/sandbox-worker.js
+        name: Content-Security-Policy
+        value: "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'"
+  - type: web
+    name: switchboard-snap-fl
+    runtime: static
+    buildCommand: node tools/generate.mjs --env production
+    staticPublishPath: ./sites/snap-fl
+    headers:
+      - path: /agent-manifest.json
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /fl_snap_screener.network.json
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /links.json
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /agent-mcp.json
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /rules.json
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /.well-known/*
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /runtime/sandbox-worker.js
+        name: Content-Security-Policy
+        value: "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'"
+  - type: web
+    name: switchboard-wic-fl
+    runtime: static
+    buildCommand: node tools/generate.mjs --env production
+    staticPublishPath: ./sites/wic-fl
+    headers:
+      - path: /agent-manifest.json
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /fl_wic_screener.network.json
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /links.json
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /agent-mcp.json
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /rules.json
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /.well-known/*
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /runtime/sandbox-worker.js
+        name: Content-Security-Policy
+        value: "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'"
+  - type: web
+    name: switchboard-lifeline
+    runtime: static
+    buildCommand: node tools/generate.mjs --env production
+    staticPublishPath: ./sites/lifeline
+    headers:
+      - path: /agent-manifest.json
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /lifeline_screener.network.json
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /links.json
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /agent-mcp.json
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /rules.json
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /.well-known/*
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /runtime/sandbox-worker.js
+        name: Content-Security-Policy
+        value: "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'"
+  - type: web
+    name: switchboard-liheap-fl
+    runtime: static
+    buildCommand: node tools/generate.mjs --env production
+    staticPublishPath: ./sites/liheap-fl
+    headers:
+      - path: /agent-manifest.json
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /fl_liheap_screener.network.json
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /links.json
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /agent-mcp.json
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /rules.json
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /.well-known/*
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /runtime/sandbox-worker.js
+        name: Content-Security-Policy
+        value: "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'"

@@ -1,0 +1,72 @@
+{
+  "brand": "Safety Net Switchboard (unofficial)",
+  "networks": [
+    {
+      "name": "safety_net_navigator",
+      "front_man": "navigator_agent",
+      "hocon": "./safety_net_navigator.network.json",
+      "description": "Unofficial benefits navigator for Florida families. It reads your answers and results on this page, and can ask the SNAP, WIC, Lifeline and LIHEAP program sites after you allow each one.",
+      "tags": ["agentified-website", "benefits-navigator", "unofficial"],
+      "sample_queries": [
+        "What should we apply for first, based on our results?",
+        "Ask the WIC site whether my unborn baby counts in my household size.",
+        "Fill in the form: we are 3 people, $3,300 a month from work, $1,100 rent, and we pay our own electric bill.",
+        "Can you submit our SNAP application?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": {{ALLOWED_PEERS}},
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "This site calls the program sites in allowed_peers only after the visitor agrees on a card. Each program site gets only the fields in programs.json for it."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "safety_net_navigator",
+    "front_man": "navigator_agent",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0f5e5a"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "safety_net_navigator",
+        "front_man": "navigator_agent",
+        "aliases": ["safety_net_navigator", "navigator_agent"],
+        "url": "safety_net_navigator"
+      }
+    ],
+    "imports": [],
+    "link_updates": { "mode": "browser-local" }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": ["get_household_facts", "get_switchboard_results", "get_program_directory", "fill_household_form"]
+  },
+  "x_switchboard": {
+    "role": "navigator",
+    "kit_version": "0.1.0",
+    "unofficial": true,
+    "programs": "./programs.json"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "fl_liheap_screener",
+      "front_man": "liheap_agent",
+      "aliases": [
+        "fl_liheap_screener",
+        "liheap_agent"
+      ],
+      "url": "fl_liheap_screener"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

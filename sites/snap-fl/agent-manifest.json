@@ -1,0 +1,102 @@
+{
+  "brand": "Florida SNAP Screener (unofficial)",
+  "networks": [
+    {
+      "name": "fl_snap_screener",
+      "front_man": "snap_agent",
+      "hocon": "./fl_snap_screener.network.json",
+      "description": "Unofficial screener for Florida SNAP (Food Assistance): income limits, a benefit estimate from the federal formula, and SNAP stores near a ZIP code.",
+      "tags": [
+        "agentified-website",
+        "benefits-screener",
+        "unofficial"
+      ],
+      "sample_queries": [
+        "What is the SNAP income limit in Florida for a family of 3?",
+        "We are 3 people with $2,100 a month from work and $900 rent, and we pay for electric. About how much SNAP could we get?",
+        "Which stores take SNAP in ZIP code 32726?",
+        "Can you submit my SNAP application for me?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only. This program site calls no other sites. Its shared reads run on its own origin through bridge/action-bridge.html."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "fl_snap_screener",
+    "front_man": "snap_agent",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#2d6a2f"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "fl_snap_screener",
+        "front_man": "snap_agent",
+        "aliases": [
+          "fl_snap_screener",
+          "snap_agent"
+        ],
+        "url": "fl_snap_screener"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_program_rules",
+      "check_eligibility",
+      "find_snap_stores"
+    ]
+  },
+  "x_switchboard": {
+    "role": "program",
+    "kit_version": "0.1.0",
+    "program_id": "snap-fl",
+    "unofficial": true,
+    "rules": "./rules.json",
+    "accepts": {
+      "check_eligibility": [
+        "household_size",
+        "monthly_gross_income",
+        "monthly_earned_income",
+        "has_elderly_or_disabled",
+        "monthly_dependent_care",
+        "monthly_medical_costs_elderly_disabled",
+        "monthly_housing_cost",
+        "pays_heating_or_cooling",
+        "as_of"
+      ],
+      "find_snap_stores": [
+        "zip"
+      ]
+    }
+  }
+}
