@@ -99,7 +99,7 @@ try {
 
   // The spec runtime's own consent card, as the assistant shows it before a peer call.
   await page.waitForFunction(() => window.__nsweb?.engine?.onConsent);
-  await page.evaluate(() => { window.__nsweb.engine.requestConsent({ peerOrigin: new URL(urls["snap-fl"]).host, peerLabel: "Florida SNAP screener", requestText: "Is a household of 3 with $3,300 a month likely to qualify? (only the fields the navigator's agent puts in this request are sent)" }); });
+  await page.evaluate((peerOrigin) => { window.__nsweb.engine.requestConsent({ peerOrigin, peerLabel: "Florida SNAP screener", requestText: "Is a household of 3 with $3,300 a month likely to qualify? (only the fields the navigator's agent puts in this request are sent)" }); }, new URL(urls["snap-fl"]).host);
   await page.waitForSelector(".ns-consent");
   await shot(page, "06-runtime-peer-consent.png", { locator: page.locator("#assistant") });
   await page.click(".ns-consent [data-d=decline]");
