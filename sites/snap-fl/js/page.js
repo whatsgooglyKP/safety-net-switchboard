@@ -53,8 +53,11 @@ async function render() {
   document.querySelector("#who").textContent = summary.who_it_is_for;
   const period = summary.current_period;
   const periodLine = document.querySelector("#period");
+  periodLine.classList.remove("status-loading");
   if (!period) {
+    periodLine.classList.add("todo");
     periodLine.textContent = `No rules on file cover ${summary.as_of}. This site will not screen until rules.json is updated.`;
+    document.querySelector("#limits").replaceChildren(Object.assign(document.createElement("p"), { className: "empty-state", textContent: "No income limits can be shown until the rules file is updated." }));
   } else {
     const range = [period.effective_from, period.effective_to].filter(Boolean).join(" to ");
     periodLine.textContent = `${period.name}${range ? `, in effect ${range}` : ""}. ${period[Object.keys(LABELS).find((k) => period[k]?.basis)]?.basis || ""}`;
@@ -83,6 +86,10 @@ async function render() {
 }
 
 render().catch((error) => {
-  document.querySelector("#period").textContent = "The rules could not load. Please try again later.";
+  const periodLine = document.querySelector("#period");
+  periodLine.classList.remove("status-loading");
+  periodLine.classList.add("error-text");
+  periodLine.textContent = "The rules could not load. Please try again later.";
+  document.querySelector("#limits").replaceChildren(Object.assign(document.createElement("p"), { className: "empty-state", textContent: "The income limits table could not be shown." }));
   console.error(error);
 });

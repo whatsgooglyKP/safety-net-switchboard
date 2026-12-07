@@ -56,6 +56,8 @@ try {
   await page.waitForSelector("#directory li");
   for (const [name, value] of Object.entries(DEMO)) await page.fill(`#intake [name=${name}]`, value);
   await page.check("#intake [name=pays_heating_or_cooling]");
+  await page.locator("#intake button[type=submit]").focus();
+  await shot(page, "01b-focus-submit.png", { locator: page.locator(".form-actions") });
   await shot(page, "01-navigator-form.png", { locator: page.locator("#intake") });
   const before = contacted.length;
   await page.click("#intake button[type=submit]");
@@ -72,6 +74,7 @@ try {
   console.log("  statuses", statuses);
   assert.deepEqual(statuses, { "snap-fl": "likely_eligible", "wic-fl": "likely_eligible", lifeline: "likely_not_eligible", "liheap-fl": "likely_eligible" });
   assert.match(await page.textContent('.result[data-program="snap-fl"]'), /\$81/);
+  await page.waitForSelector("text=/of the \\d{4} poverty guideline/", { timeout: 20000 });
   const plan = await page.textContent("#plan");
   console.log("  plan:", plan.replace(/\s+/g, " ").slice(0, 300));
   assert.match(plan, /SNAP/);

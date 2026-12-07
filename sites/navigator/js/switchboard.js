@@ -171,11 +171,13 @@ export class Switchboard {
   static clear() {
     document.querySelector("#intake").reset();
     Switchboard.results.clear();
+    Switchboard.log = [];
     Switchboard.poverty = null;
+    Switchboard.running = false;
     document.querySelector("#cards").replaceChildren();
     document.querySelector("#plan").replaceChildren();
+    document.querySelector("#activity").replaceChildren();
     document.querySelector("#results-section").hidden = true;
-    Switchboard.note("this page", "cleared answers and results", "done");
   }
 
   /**
@@ -230,8 +232,9 @@ export class Switchboard {
     section.hidden = false;
     const cards = document.querySelector("#cards");
     cards.replaceChildren();
-    document.querySelector("#plan").replaceChildren(el("p", "Answer each permission card below. Each program site only sees what its card lists."));
-    section.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.querySelector("#plan").replaceChildren(el("p", "Answer each permission card below. Each program site only sees what its card lists.", { class: "plan-prompt" }));
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    section.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
     const jobs = [Switchboard.offerPoverty(cards, context)];
     for (const program of Switchboard.programs) jobs.push(Switchboard.offerProgram(cards, program, context));
     await Promise.allSettled(jobs);
@@ -256,7 +259,7 @@ export class Switchboard {
       Switchboard.poverty = { year: Number(body.data.year), household_size: context.household_size, annual, percent_of_guideline: Math.round((context.monthly_gross_income * 12 / annual) * 100), source: "https://aspe.hhs.gov/topics/poverty-economic-mobility/poverty-guidelines" };
       slot.append(Switchboard.povertyCard());
     } catch (error) {
-      slot.append(el("p", `Could not read the HHS guideline: ${error.message}. Nothing else changed.`, { class: "card error" }));
+      slot.append(Switchboard.errorCard(`Could not read the HHS guideline: ${error.message}. Nothing else changed.`));
     }
     Switchboard.renderPlan();
   }
@@ -283,7 +286,7 @@ export class Switchboard {
       Switchboard.renderPlan();
       return;
     }
-    const status = el("p", `Contacting ${program.host}…`, { class: "small muted", role: "status" });
+    const status = el("p", `Contacting ${program.host}…`, { class: "status-loading", role: "status" });
     slot.append(status);
     let client = null;
     try {
@@ -311,7 +314,7 @@ export class Switchboard {
     } catch (error) {
       status.remove();
       Switchboard.results.set(program.id, { error: error.message });
-      slot.append(el("p", `Could not check with ${program.host}: ${error.message} Nothing was screened.`, { class: "card error" }));
+      slot.append(Switchboard.errorCard(`Could not check with ${program.host}: ${error.message} Nothing was screened.`));
     } finally {
       client?.dispose();
       Switchboard.renderPlan();
@@ -322,6 +325,14 @@ export class Switchboard {
     const response = await fetch(url, { credentials: "omit" });
     if (!response.ok) throw new Error(`${url.host} answered ${response.status}.`);
     return response.json();
+  }
+
+  /** A visible, labelled error so a failed check is not just red text. */
+  static errorCard(message) {
+    const card = el("article", null, { class: "card error", role: "alert" });
+    card.append(el("p", "Couldn't complete this check", { class: "chip no" }));
+    card.append(el("p", message));
+    return card;
   }
 
   static resultCard(program, result, shared) {
@@ -336,8 +347,8 @@ export class Switchboard {
       const amount = typeof result.estimate.monthly_amount === "number" ? `${money(result.estimate.monthly_amount)} a month` : "";
       const est = el("p", null, { class: "estimate" });
       est.append(el("strong", `${result.estimate.label}${amount ? ": " : ""}`), document.createTextNode(amount || result.estimate.text || ""));
-      if (amount && result.estimate.text) est.append(el("span", ` ${result.estimate.text}`, { class: "small muted" }));
-      if (result.estimate.how) est.append(el("span", ` ${result.estimate.how}`, { class: "small muted" }));
+      if (amount && result.estimate.text) est.append(el("span", result.estimate.text, { class: "small muted estimate-how" }));
+      if (result.estimate.how) est.append(el("span", result.estimate.how, { class: "small muted estimate-how" }));
       card.append(est);
     }
     if (result.next_steps?.length) {
@@ -362,17 +373,20 @@ export class Switchboard {
   static storesOffer(program, context, bridgeUrl, brand) {
     const box = el("div", null, { class: "stores" });
     if (!context.zip) {
-      box.append(el("p", "Add a ZIP code to the form to see stores that take SNAP nearby.", { class: "small muted" }));
+      box.append(el("p", "Add a ZIP code to the form to see stores that take SNAP nearby.", { class: "empty-state" }));
       return box;
     }
     Switchboard.consentCard(box, { id: `${program.id}-stores`, title: "Find stores that take SNAP near you?", host: program.host, purpose: "look up SNAP stores in your ZIP code from USDA's public retailer data", sends: shareFor(context, program.share.find_snap_stores, null) }).then(async (decision) => {
       Switchboard.note(program.host, "find_snap_stores (then USDA retailer data)", decision === "allow" ? "allowed" : "skipped");
       if (decision !== "allow") return;
+      const status = el("p", "Looking up stores…", { class: "status-loading", role: "status" });
+      box.append(status);
       const client = new ActionBridgeClient(bridgeUrl, brand);
       try {
         await client.connect();
         const found = await client.request("execute", { name: "find_snap_stores", args: { zip: context.zip, limit: 8 }, requestId: crypto.randomUUID() });
         if (!found.ok) throw new Error(found.reason);
+        status.remove();
         const card = el("article", null, { class: "card info", id: "stores-card" });
         card.append(el("p", "From USDA, live", { class: "chip info" }), el("h3", `${found.total_in_zip} stores take SNAP in ${found.zip}`));
         const list = el("ul");
@@ -380,7 +394,8 @@ export class Switchboard {
         card.append(list, el("p", found.note, { class: "small muted" }));
         box.append(card);
       } catch (error) {
-        box.append(el("p", `Could not look up stores: ${error.message}`, { class: "card error" }));
+        status.remove();
+        box.append(Switchboard.errorCard(`Could not look up stores: ${error.message}`));
       } finally { client.dispose(); }
     });
     return box;
