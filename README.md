@@ -99,7 +99,7 @@ Checks, in a second PowerShell window:
 
 ```powershell
 node tools/check-all.mjs       # spec build checks, unit tests, check_partner on every network
-node --test tests/             # unit tests only
+npm test                       # unit tests only
 node tools/check-sources.mjs   # are the cited sources still online? (needs internet)
 npm install                    # once, for the browser test
 npx playwright install chromium
