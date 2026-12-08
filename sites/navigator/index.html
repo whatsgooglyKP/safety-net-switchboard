@@ -21,6 +21,11 @@
       <p class="lede">Answer once. Four separate program sites, for SNAP food assistance, WIC, the Lifeline phone discount and LIHEAP energy help, each check their own published rules. Each one sees only the answers it needs, and only after you allow it.</p>
     </header>
     <main id="main">
+      <div class="page-toolbar">
+        <button type="button" id="agent-panel-toggle" aria-controls="agent-panel" aria-pressed="true">Hide agent activity</button>
+      </div>
+      <div id="page-layout" class="page-layout">
+      <div class="page-main">
       <section aria-labelledby="intake-heading">
         <h2 id="intake-heading">Tell us about your household</h2>
         <p class="small muted">We never ask your name, address, Social Security number or contact details. Your answers stay in this browser tab until you allow a program site to see the parts it needs.</p>
@@ -78,25 +83,20 @@
 
       <section id="results-section" aria-labelledby="results-heading" hidden>
         <h2 id="results-heading">Your results</h2>
-        <div class="results-toolbar">
-          <button type="button" id="agent-panel-toggle" aria-controls="agent-panel" aria-pressed="true">Hide agent activity</button>
-        </div>
-        <div id="results-layout" class="results-layout">
-          <div class="results-main">
-            <div id="plan" class="plan" aria-live="polite"></div>
-            <div id="cards" class="cards"></div>
-          </div>
-          <aside id="agent-panel" class="agent-panel" aria-labelledby="agent-panel-heading">
-            <div class="agent-panel-head">
-              <h3 id="agent-panel-heading">Agent activity</h3>
-              <p id="agent-panel-count" class="small muted" role="status" aria-live="polite"></p>
-            </div>
-            <p class="small muted">A live record of this check in your browser: what the navigator offered, what you allowed, each call it made to a program site or to HHS, what was shared and what stayed private, and what came back. Times are from the start of the check.</p>
-            <ol id="agent-timeline" class="agent-timeline"></ol>
-          </aside>
-        </div>
+        <div id="plan" class="plan" aria-live="polite"></div>
+        <div id="cards" class="cards"></div>
         <ol id="activity" class="visually-hidden" hidden></ol>
       </section>
+      </div>
+      <aside id="agent-panel" class="agent-panel" aria-labelledby="agent-panel-heading">
+        <div class="agent-panel-head">
+          <h3 id="agent-panel-heading">Agent activity</h3>
+          <p id="agent-panel-count" class="small muted" role="status" aria-live="polite"></p>
+        </div>
+        <p class="small muted">A live record of this check in your browser: what the navigator offered, what you allowed, each call it made to a program site or to HHS, what was shared and what stayed private, and what came back. Times are from the start of the check.</p>
+        <ol id="agent-timeline" class="agent-timeline"></ol>
+      </aside>
+      </div>
 
       <section aria-labelledby="how-heading">
         <h2 id="how-heading">How it works</h2>

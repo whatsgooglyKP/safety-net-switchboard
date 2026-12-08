@@ -116,7 +116,7 @@ export class ActivityPanel {
 
   setHidden(hidden) {
     this.root.hidden = hidden;
-    document.querySelector("#results-layout")?.classList.toggle("panel-hidden", hidden);
+    document.querySelector("#page-layout")?.classList.toggle("panel-hidden", hidden);
     if (this.toggle) {
       this.toggle.setAttribute("aria-pressed", String(!hidden));
       this.toggle.textContent = hidden ? "Show agent activity" : "Hide agent activity";
@@ -233,12 +233,35 @@ export class ActivityPanel {
     if (!this.list) return;
     const open = new Set([...this.list.querySelectorAll("details[open]")].map((d) => d.dataset.key));
     this.list.replaceChildren();
-    if (!this.entries.length) {
-      this.list.append(h("li", "Nothing yet. Press “Check my programs” and each step appears here as it happens.", { class: "agent-empty" }));
-    }
+    if (!this.entries.length) this.list.append(this.renderEmpty());
     for (const entry of this.entries) this.list.append(this.renderEntry(entry, open));
     const calls = this.entries.filter((e) => e.kind === "call" && e.contacted).length;
     if (this.count) this.count.textContent = this.entries.length ? `${calls} call${calls === 1 ? "" : "s"} made` : "";
+  }
+
+  /** Before a check: which agents this navigator will offer to call, from programs.json. */
+  renderEmpty() {
+    const li = h("li", null, { class: "agent-empty" });
+    li.append(h("p", "Nothing has run yet. Fill in the form and press “Check my programs”. Each step appears here as it happens.", { class: "small" }));
+    const programs = this.programs || [];
+    if (!programs.length) return li;
+    li.append(h("p", "Destinations this navigator will offer to call, each only after you allow it:", { class: "agent-label" }));
+    const ul = h("ul", null, { class: "agent-destinations" });
+    if (this.hhsOrigin) {
+      const item = h("li");
+      item.append(h("strong", "HHS poverty guidelines (live data)"), document.createTextNode(" · "), codeText(this.hhsOrigin));
+      ul.append(item);
+    }
+    for (const p of programs) {
+      const item = h("li");
+      item.append(h("strong", p.label));
+      if (p.network_url || p.base_url) item.append(document.createTextNode(" · "), codeText(p.network_url || p.base_url));
+      if (p.network) item.append(document.createTextNode(" · network "), codeText(p.network));
+      if (p.front_man) item.append(document.createTextNode(" · agent "), codeText(p.front_man));
+      ul.append(item);
+    }
+    li.append(ul);
+    return li;
   }
 
   renderEntry(entry, open) {

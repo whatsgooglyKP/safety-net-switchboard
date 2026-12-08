@@ -83,6 +83,8 @@ export class Switchboard {
   static async init() {
     Switchboard.programs = await (await fetch(new URL("../programs.json", import.meta.url))).json();
     Switchboard.activity.programs = Switchboard.programs;
+    Switchboard.activity.hhsOrigin = new URL(HHS).origin;
+    Switchboard.activity.render();
     try {
       const manifest = await (await fetch(new URL("../agent-manifest.json", import.meta.url))).json();
       const network = manifest.networks?.[0];

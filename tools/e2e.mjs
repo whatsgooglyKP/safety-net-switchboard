@@ -72,6 +72,25 @@ try {
   await page.locator("#intake button[type=submit]").focus();
   await shot(page, "01b-focus-submit.png", { locator: page.locator(".form-actions") });
   await shot(page, "01-navigator-form.png", { locator: page.locator("#intake") });
+  // Before a run: on a wide screen the agent activity panel sits beside the questionnaire,
+  // and its empty state lists the destinations from programs.json.
+  {
+    const size = page.viewportSize();
+    await page.setViewportSize({ width: 1600, height: 1100 });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const box = (sel) => page.locator(sel).boundingBox();
+    const form = await box("#intake");
+    const panel = await box("#agent-panel");
+    assert.ok(panel.x >= form.x + form.width, "wide: the panel is to the right of the questionnaire");
+    assert.ok(panel.y < form.y + form.height, "wide: the panel starts beside the questionnaire, not below it");
+    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector("#agent-panel")).position), "sticky", "wide: the panel is sticky");
+    const emptyText = await page.locator("#agent-timeline .agent-empty").innerText();
+    for (const p of JSON.parse(readFileSync(join(ROOT, "sites/navigator/programs.json"), "utf8"))) {
+      assert.ok(emptyText.includes(p.network_url) && emptyText.includes(p.front_man), `empty state lists ${p.id} from programs.json`);
+    }
+    await shot(page, "13-agent-panel-before-run.png");
+    await page.setViewportSize(size);
+  }
   const before = contacted.length;
   await page.click("#intake button[type=submit]");
   await page.waitForSelector("#consent-hhs");
@@ -156,23 +175,37 @@ try {
   const rawOne = page.locator('#agent-timeline li[data-peer="snap-fl"][data-kind=call] details').first();
   await rawOne.locator("summary").click();
   assert.ok(await rawOne.evaluate((d) => d.open), "raw JSON opens");
-  await page.click("#agent-panel-toggle");
-  assert.ok(await page.locator("#agent-panel").isHidden(), "the toggle hides the panel");
-  await page.click("#agent-panel-toggle");
-  assert.ok(await page.locator("#agent-panel").isVisible(), "the toggle shows the panel again");
   await rawOne.locator("summary").click();
   console.log(`  agent panel: ${steps.length} steps; every allowed peer listed with origin, network, agent, shared/withheld, timing, answer`);
   // Demo-sized screenshots: the viewport, scrolled so the SNAP call (shared / withheld /
   // answer) is at the top of the sticky panel, and on a phone the top of the panel.
-  const panelTo = (pg, selector) => pg.evaluate((sel) => {
-    const target = document.querySelector(sel);
-    const panel = document.querySelector("#agent-panel");
-    if (getComputedStyle(panel).overflowY === "auto") panel.scrollTop = target.offsetTop - panel.offsetTop - 8;
-    window.scrollTo(0, document.querySelector("#results-section").getBoundingClientRect().top + window.scrollY - 8);
-  }, selector);
+  // Wide: the panel is a right-hand column from the top, beside the questionnaire; its own
+  // scroll area shows the SNAP call. Hiding it lets the left column expand.
   const wideSize = page.viewportSize();
   await page.setViewportSize({ width: 1600, height: 1100 });
-  await panelTo(page, '#agent-timeline > li[data-peer="snap-fl"][data-kind="call"]');
+  await page.evaluate(() => {
+    window.scrollTo(0, 0);
+    const panel = document.querySelector("#agent-panel");
+    const target = document.querySelector('#agent-timeline > li[data-peer="snap-fl"][data-kind="call"]');
+    panel.scrollTop += target.getBoundingClientRect().top - panel.getBoundingClientRect().top - 8;
+  });
+  {
+    const form = await page.locator("#intake").boundingBox();
+    const panel = await page.locator("#agent-panel").boundingBox();
+    assert.ok(panel.x >= form.x + form.width && panel.y < form.y + form.height, "wide, after the run: the panel is still beside the questionnaire");
+    const leftBefore = (await page.locator(".page-main").boundingBox()).width;
+    await page.click("#agent-panel-toggle");
+    assert.ok(await page.locator("#agent-panel").isHidden(), "the toggle hides the panel");
+    const leftHidden = (await page.locator(".page-main").boundingBox()).width;
+    assert.ok(leftHidden > leftBefore + 200, `hiding the panel expands the left column (${Math.round(leftBefore)} -> ${Math.round(leftHidden)})`);
+    await page.click("#agent-panel-toggle");
+    assert.ok(await page.locator("#agent-panel").isVisible(), "the toggle shows the panel again");
+    await page.evaluate(() => {
+      const panel = document.querySelector("#agent-panel");
+      const target = document.querySelector('#agent-timeline > li[data-peer="snap-fl"][data-kind="call"]');
+      panel.scrollTop += target.getBoundingClientRect().top - panel.getBoundingClientRect().top - 8;
+    });
+  }
   await shot(page, "11-agent-panel-wide.png");
   await page.setViewportSize(wideSize);
   await shot(page, "05-navigator-full.png", { full: true });
@@ -223,6 +256,12 @@ try {
   assert.ok(!contacted2.some((o) => o.includes("hhs.gov")), "a skipped HHS lookup must not run");
   console.log("  Lifeline and HHS skipped: no request reached either.");
   await shot(page2, "10-mobile-skip-lifeline.png", { full: true });
+  {
+    const results = await page2.locator("#results-section").boundingBox();
+    const panel = await page2.locator("#agent-panel").boundingBox();
+    assert.ok(panel.y >= results.y + results.height - 1, "phone: the panel stacks under the results");
+    assert.equal(await page2.evaluate(() => getComputedStyle(document.querySelector("#agent-panel")).position), "static", "phone: the panel is not sticky");
+  }
   // On the phone, start at the skipped consents so the shot shows "not contacted" next to the calls.
   await page2.evaluate(() => { const first = document.querySelector('#agent-timeline > li[data-consent="skipped"]'); window.scrollTo(0, first.getBoundingClientRect().top + window.scrollY - 8); });
   await shot(page2, "12-agent-panel-mobile.png");
