@@ -78,12 +78,24 @@
 
       <section id="results-section" aria-labelledby="results-heading" hidden>
         <h2 id="results-heading">Your results</h2>
-        <div id="plan" class="plan" aria-live="polite"></div>
-        <div id="cards" class="cards"></div>
-        <details class="activity">
-          <summary>Every site this page contacted</summary>
-          <ol id="activity"></ol>
-        </details>
+        <div class="results-toolbar">
+          <button type="button" id="agent-panel-toggle" aria-controls="agent-panel" aria-pressed="true">Hide agent activity</button>
+        </div>
+        <div id="results-layout" class="results-layout">
+          <div class="results-main">
+            <div id="plan" class="plan" aria-live="polite"></div>
+            <div id="cards" class="cards"></div>
+          </div>
+          <aside id="agent-panel" class="agent-panel" aria-labelledby="agent-panel-heading">
+            <div class="agent-panel-head">
+              <h3 id="agent-panel-heading">Agent activity</h3>
+              <p id="agent-panel-count" class="small muted" role="status" aria-live="polite"></p>
+            </div>
+            <p class="small muted">A live record of this check in your browser: what the navigator offered, what you allowed, each call it made to a program site or to HHS, what was shared and what stayed private, and what came back. Times are from the start of the check.</p>
+            <ol id="agent-timeline" class="agent-timeline"></ol>
+          </aside>
+        </div>
+        <ol id="activity" class="visually-hidden" hidden></ol>
       </section>
 
       <section aria-labelledby="how-heading">

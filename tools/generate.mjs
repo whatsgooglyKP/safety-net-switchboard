@@ -103,7 +103,7 @@ syncShared(nav.folder, { kit: false });
 const policy = JSON.parse(read(join(ROOT, "tools", "navigator", "share-policy.json")));
 const programs = programInfo.map((p) => ({
   id: p.id, label: p.title, short: p.short, purpose: p.purpose, network: p.network,
-  network_url: p.networkUrl, tool_name: p.tool, base_url: p.base, host: new URL(p.base).host,
+  network_url: p.networkUrl, tool_name: p.tool, front_man: p.front_man, base_url: p.base, host: new URL(p.base).host,
   page_url: `${p.base}/`, share: policy[p.id],
 }));
 for (const p of programs) {

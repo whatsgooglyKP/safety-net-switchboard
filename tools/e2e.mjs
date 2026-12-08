@@ -25,6 +25,19 @@ const programOrigins = config.programs.map((p) => new URL(urls[p.id]).origin);
 const DEMO = { household_size: "3", pregnant_women: "1", expected_babies: "1", children_under_5: "1", monthly_earned_income: "3300", monthly_housing_cost: "1100", zip: "32726" };
 const PRIVATE = ["monthly_housing_cost", "zip", "monthly_dependent_care", "children_under_5", "pregnant_women"];
 
+/** Read the agent-activity panel as data: one object per timeline step. */
+const readPanel = (page) => page.$$eval("#agent-timeline > li[data-kind]", (items) => items.map((li) => ({
+  kind: li.dataset.kind, peer: li.dataset.peer, contacted: li.dataset.contacted === "yes", consent: li.dataset.consent || null, run: li.dataset.run,
+  text: li.innerText,
+  shared: [...li.querySelectorAll('[data-role="shared"] dt')].map((dt) => dt.textContent.trim()),
+  sharedText: li.querySelector('[data-role="shared"]')?.innerText || "",
+  withheldText: li.querySelector('[data-role="withheld"]')?.innerText || "",
+  answer: li.querySelector(".agent-answer")?.innerText || "",
+  duration: li.querySelector(".agent-duration")?.innerText || "",
+  raw: li.querySelector("details pre")?.textContent || "",
+})));
+const LABEL = { household_size: "Household size", monthly_gross_income: "Monthly income before taxes", monthly_earned_income: "Monthly pay from work", has_elderly_or_disabled: "Someone 60+ or disabled", monthly_dependent_care: "Monthly child or dependent care", monthly_medical_costs_elderly_disabled: "Monthly medical costs (60+ or disabled)", monthly_housing_cost: "Monthly rent or mortgage", pays_heating_or_cooling: "Pays own heating or cooling bill", pregnant_women: "Pregnant", expected_babies: "Babies expected", new_moms: "New moms", children_under_5: "Children under 5", current_benefits: "Benefits you get now", zip: "ZIP code" };
+
 const server = LIVE ? { kill() {} } : spawn(process.execPath, [join(ROOT, "tools/serve-all.mjs")], { stdio: "ignore" });
 await new Promise((r) => setTimeout(r, LIVE ? 0 : 1500));
 const browser = await chromium.launch();
@@ -98,6 +111,70 @@ try {
   await page.waitForSelector("#stores-card", { timeout: 30000 });
   console.log("  stores:", (await page.textContent("#stores-card h3")).trim());
   await shot(page, "04-snap-stores-live.png", { locator: page.locator("#slot-snap-fl") });
+
+  // The agent activity panel must show real calls: every allowed peer, with its origin,
+  // network and agent, the fields shared and withheld, timing and the answer returned.
+  await page.waitForFunction(() => [...document.querySelectorAll("#agent-timeline li[data-kind=call]")].every((li) => !li.classList.contains("is-running")));
+  const steps = await readPanel(page);
+  assert.equal(steps[0].kind, "plan", "the first step is the navigator plan");
+  assert.match(steps[0].text, new RegExp(config.navigator.front_man), "the plan names the navigator front agent");
+  for (const p of config.programs) {
+    const origin = new URL(urls[p.id]).origin;
+    const consent = steps.find((x) => x.kind === "consent" && x.peer === p.id);
+    assert.ok(consent && consent.consent === "allowed", `panel lists the allowed consent for ${p.id}`);
+    const call = steps.find((x) => x.kind === "call" && x.peer === p.id);
+    assert.ok(call && call.contacted, `panel lists the call to ${p.id}`);
+    assert.ok(call.text.includes(origin), `${p.id} call shows the peer origin ${origin}`);
+    assert.ok(call.text.includes(p.network), `${p.id} call shows the network ${p.network}`);
+    assert.ok(call.text.includes(p.front_man), `${p.id} call shows the agent ${p.front_man}`);
+    assert.match(call.text, /check_eligibility/, `${p.id} call shows the action`);
+    assert.match(call.duration, /took \d/, `${p.id} call shows timing`);
+    assert.ok(call.answer.length > 10, `${p.id} call shows the answer`);
+    assert.ok(call.raw.includes('"args"') && call.raw.includes('"ok": true'), `${p.id} raw JSON holds the real request and response`);
+    // The panel's answer is the same status the result card shows.
+    const cardStatus = await page.getAttribute(`.result[data-program="${p.id}"]`, "data-status");
+    const wording = { likely_eligible: "Likely eligible", likely_not_eligible: "Likely not eligible" }[cardStatus];
+    if (wording) assert.ok(call.answer.includes(wording), `${p.id} panel answer matches the card (${cardStatus})`);
+    // Nothing the program did not receive may appear as shared.
+    const allowedKeys = Object.keys(shareConfig.find((x) => x.id === p.id).share.check_eligibility);
+    const sharedLabels = call.shared;
+    for (const key of Object.keys(LABEL)) {
+      if (!allowedKeys.includes(key)) assert.ok(!sharedLabels.includes(LABEL[key]), `${p.id}: ${LABEL[key]} must not be listed as shared`);
+    }
+    if (!allowedKeys.includes("zip")) { assert.ok(!call.sharedText.includes("32726"), `${p.id}: ZIP value shown as shared`); assert.ok(!call.raw.includes("32726"), `${p.id}: ZIP value in the raw request`); }
+    if (!allowedKeys.includes("monthly_housing_cost")) assert.ok(!/1,?100/.test(call.sharedText) && !call.raw.includes('"monthly_housing_cost"'), `${p.id}: rent shown as shared`);
+    if (!allowedKeys.includes("pregnant_women")) assert.ok(!call.raw.includes('"pregnant_women"') && !call.raw.includes('"children_under_5"'), `${p.id}: household members shown as shared`);
+    assert.ok(/withheld/i.test(call.withheldText), `${p.id} lists withheld fields`);
+    // A withheld field is named, with no value next to it.
+    assert.ok(!call.withheldText.includes("32726"), `${p.id}: a withheld value leaked into the withheld list`);
+  }
+  assert.ok(steps.find((x) => x.peer === "hhs" && x.kind === "call")?.answer.includes("poverty guideline"), "HHS call shows its answer");
+  const stores = steps.find((x) => x.kind === "call" && x.peer === "snap-fl-stores");
+  assert.ok(stores && stores.text.includes("find_snap_stores") && stores.text.includes("USDA") && stores.answer.includes("32726"), "USDA store lookup is listed with its real answer");
+  assert.deepEqual(stores.shared, ["ZIP code", "How many stores"], "the store lookup shares only the ZIP code and a count");
+  // Collapsible raw JSON, and the optional toggle for the demo video.
+  const rawOne = page.locator('#agent-timeline li[data-peer="snap-fl"][data-kind=call] details').first();
+  await rawOne.locator("summary").click();
+  assert.ok(await rawOne.evaluate((d) => d.open), "raw JSON opens");
+  await page.click("#agent-panel-toggle");
+  assert.ok(await page.locator("#agent-panel").isHidden(), "the toggle hides the panel");
+  await page.click("#agent-panel-toggle");
+  assert.ok(await page.locator("#agent-panel").isVisible(), "the toggle shows the panel again");
+  await rawOne.locator("summary").click();
+  console.log(`  agent panel: ${steps.length} steps; every allowed peer listed with origin, network, agent, shared/withheld, timing, answer`);
+  // Demo-sized screenshots: the viewport, scrolled so the SNAP call (shared / withheld /
+  // answer) is at the top of the sticky panel, and on a phone the top of the panel.
+  const panelTo = (pg, selector) => pg.evaluate((sel) => {
+    const target = document.querySelector(sel);
+    const panel = document.querySelector("#agent-panel");
+    if (getComputedStyle(panel).overflowY === "auto") panel.scrollTop = target.offsetTop - panel.offsetTop - 8;
+    window.scrollTo(0, document.querySelector("#results-section").getBoundingClientRect().top + window.scrollY - 8);
+  }, selector);
+  const wideSize = page.viewportSize();
+  await page.setViewportSize({ width: 1600, height: 1100 });
+  await panelTo(page, '#agent-timeline > li[data-peer="snap-fl"][data-kind="call"]');
+  await shot(page, "11-agent-panel-wide.png");
+  await page.setViewportSize(wideSize);
   await shot(page, "05-navigator-full.png", { full: true });
 
   // The spec runtime's own consent card, as the assistant shows it before a peer call.
@@ -132,10 +209,23 @@ try {
   for (const p of config.programs.filter((x) => x.id !== "lifeline")) await page2.click(`#consent-${p.id} [data-consent=allow]`);
   for (const p of config.programs.filter((x) => x.id !== "lifeline")) await page2.waitForSelector(`.result[data-program="${p.id}"]`, { timeout: 20000 });
   await page2.waitForTimeout(500);
+  await page2.waitForFunction(() => [...document.querySelectorAll("#agent-timeline li[data-kind=call]")].every((li) => !li.classList.contains("is-running")));
+  const steps2 = await readPanel(page2);
+  const lifelineSteps = steps2.filter((x) => x.peer === "lifeline");
+  assert.deepEqual(lifelineSteps.map((x) => [x.kind, x.consent, x.contacted]), [["consent", "skipped", false]], "the skipped peer appears only as a skipped consent, never as a call");
+  assert.ok(!steps2.some((x) => x.peer === "hhs" && x.kind === "call"), "a skipped HHS lookup has no call in the panel");
+  assert.equal(steps2.find((x) => x.peer === "hhs").consent, "skipped");
+  for (const p of config.programs.filter((x) => x.id !== "lifeline")) {
+    assert.ok(steps2.some((x) => x.peer === p.id && x.kind === "call" && x.contacted), `panel lists the allowed peer ${p.id}`);
+  }
+  assert.equal(steps2.filter((x) => x.kind === "call").length, 3, "exactly the three allowed program calls are listed");
   assert.ok(!contacted2.includes(new URL(urls.lifeline).origin), "a skipped site must never be contacted");
   assert.ok(!contacted2.some((o) => o.includes("hhs.gov")), "a skipped HHS lookup must not run");
   console.log("  Lifeline and HHS skipped: no request reached either.");
   await shot(page2, "10-mobile-skip-lifeline.png", { full: true });
+  // On the phone, start at the skipped consents so the shot shows "not contacted" next to the calls.
+  await page2.evaluate(() => { const first = document.querySelector('#agent-timeline > li[data-consent="skipped"]'); window.scrollTo(0, first.getBoundingClientRect().top + window.scrollY - 8); });
+  await shot(page2, "12-agent-panel-mobile.png");
   console.log("E2E PASS");
 } catch (error) {
   failed = true;
