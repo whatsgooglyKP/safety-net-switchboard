@@ -160,8 +160,27 @@ export class ActivityPanel {
   }
 
   /** The visitor answered a consent card. Recorded for allowed and skipped alike. */
-  consent({ peer, label, to, decision, offered }) {
-    return this.add({ kind: "consent", peer, label, to, consent: decision, offered });
+  consent({ peer, label, to, decision, offered, channel }) {
+    return this.add({ kind: "consent", peer, label, to, consent: decision, offered, channel });
+  }
+
+  /** A peer site's agent-manifest.json was fetched over CORS and verified. */
+  discover({ peer, label, manifestUrl, manifest, networkDoc = null, durationMs, status = "ok", error = null, channel }) {
+    const net = manifest?.networks?.[0];
+    const origin = manifestUrl ? new URL(manifestUrl).origin : "";
+    return this.add({
+      kind: "discover",
+      peer,
+      label: label || manifest?.brand || origin,
+      to: { origin, network: net?.name, agent: net?.front_man, url: manifestUrl },
+      manifest,
+      networkDoc,
+      durationMs,
+      status,
+      error,
+      channel,
+      contacted: true,
+    });
   }
 
   /** A call started. Returns the entry; finish it with endCall. */
@@ -280,6 +299,7 @@ export class ActivityPanel {
     meta.append(h("span", clock(entry.wall)));
     if (entry.run > 1 || this.runNumber > 1) meta.append(h("span", `Check ${entry.run}`));
     if (entry.channel === "assistant") meta.append(h("span", "Assistant chat", { class: "chip info" }));
+    if (entry.channel === "interop") meta.append(h("span", "External peer", { class: "chip info" }));
     li.append(meta);
 
     if (entry.kind === "plan") {
@@ -298,6 +318,30 @@ export class ActivityPanel {
         ul.append(item);
       }
       li.append(ul);
+      return li;
+    }
+
+    if (entry.kind === "discover") {
+      li.append(h("h4", `Manifest discovered: ${entry.label}`));
+      const where = h("dl", null, { class: "agent-where" });
+      const row = (dt, dd) => { if (!dd) return; const cell = h("dd"); cell.append(codeText(dd)); where.append(h("dt", dt), cell); };
+      row("Manifest URL", entry.to?.url);
+      row("Network", entry.to?.network);
+      row("Front agent", entry.to?.agent);
+      if (entry.manifest?.peer_policy?.mode) row("Peer policy", entry.manifest.peer_policy.mode);
+      if (entry.manifest?.actions?.agentTools?.length) row("Shared actions", entry.manifest.actions.agentTools.join(", "));
+      li.append(where);
+      const statusLine = h("p", null, { class: "agent-action" });
+      statusLine.append(h("span", "Discovery", { class: "agent-label" }), h("code", entry.status === "error" ? "CORS / fetch failed" : "GET agent-manifest.json (CORS)"));
+      if (typeof entry.durationMs === "number") statusLine.append(h("span", `took ${entry.durationMs < 1000 ? `${Math.round(entry.durationMs)} ms` : secs(entry.durationMs)}`, { class: "agent-duration" }));
+      li.append(statusLine);
+      if (entry.error) li.append(h("p", entry.error, { class: "small error-text" }));
+      if (entry.manifest) {
+        const details = h("details", null, { "data-key": `raw-${entry.seq}` });
+        if (open.has(`raw-${entry.seq}`)) details.open = true;
+        details.append(h("summary", "Raw agent-manifest.json"), h("pre", JSON.stringify(entry.manifest, null, 2), { tabindex: "0" }));
+        li.append(details);
+      }
       return li;
     }
 
@@ -334,6 +378,20 @@ export class ActivityPanel {
     else if (entry.status === "error") line.append(h("span", "failed", { class: "chip no" }));
     if (typeof entry.durationMs === "number") line.append(h("span", `took ${entry.durationMs < 1000 ? `${Math.round(entry.durationMs)} ms` : secs(entry.durationMs)}`, { class: "agent-duration" }));
     li.append(line);
+
+    if (entry.to?.origin && this.navigator.origin && entry.to.origin !== this.navigator.origin) {
+      const boundary = h("p", null, { class: "agent-boundary small" });
+      const sharedCount = entry.shared ? Object.keys(entry.shared).length : 0;
+      const withheldCount = entry.withheld ? entry.withheld.length : 0;
+      const slySummary = entry.slyDataKeys?.length
+        ? `sly_data keys: ${entry.slyDataKeys.join(", ")} (redacted)`
+        : "sly_data: deny-by-default ([]) — 0 private fields forwarded";
+      boundary.append(
+        h("span", "Cross-origin boundary", { class: "agent-label" }),
+        document.createTextNode(`${this.navigator.origin} → ${entry.to.origin} · ${slySummary}${entry.shared ? ` · ${sharedCount} shared, ${withheldCount} withheld` : ""}`),
+      );
+      li.append(boundary);
+    }
 
     if (entry.shared) {
       const box = h("div", null, { class: "agent-fields", "data-role": "shared" });

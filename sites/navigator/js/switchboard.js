@@ -7,6 +7,7 @@ import { ActionBridgeClient } from "../runtime/action-transport.js";
 import { filterSlyData } from "../runtime/kernel.js";
 import { filterFields, money } from "./screener-kit.js";
 import { ActivityPanel, withheldFrom } from "./activity-panel.js";
+import { PeerInspector } from "./peer-inspector.js";
 
 const FIELD_LABELS = {
   household_size: "Household size",
@@ -91,6 +92,14 @@ export class Switchboard {
       Switchboard.navigatorIdentity = { network: network?.name, agent: network?.front_man };
     } catch { /* the panel then shows generic names */ }
     Switchboard.activity.mount();
+    new PeerInspector({
+      activity: Switchboard.activity,
+      getContext: () => {
+        const { context } = readForm(document.querySelector("#intake"));
+        return context;
+      },
+      programs: Switchboard.programs,
+    }).mount();
     const form = document.querySelector("#intake");
     form.addEventListener("submit", (event) => { event.preventDefault(); Switchboard.run(); });
     document.querySelector("#clear").addEventListener("click", () => Switchboard.clear());
@@ -319,7 +328,10 @@ export class Switchboard {
     slot.append(status);
     let client = null;
     try {
-      const manifest = await Switchboard.fetchJson(new URL("agent-manifest.json", program.base_url + "/"));
+      const manifestUrl = new URL("agent-manifest.json", program.base_url + "/");
+      const discoverStart = performance.now();
+      const manifest = await Switchboard.fetchJson(manifestUrl);
+      Switchboard.activity.discover({ peer: program.id, label: program.label, manifestUrl: manifestUrl.href, manifest, durationMs: performance.now() - discoverStart });
       // Fail closed: the exact network must be published, with a bridge.
       if (!manifest.networks?.some((n) => n.name === program.network)) throw new Error(`${program.host} does not publish the network ${program.network}.`);
       if (!manifest.actions?.bridge) throw new Error(`${program.host} shares no actions.`);

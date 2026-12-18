@@ -87,6 +87,26 @@
         <div id="cards" class="cards"></div>
         <ol id="activity" class="visually-hidden" hidden></ol>
       </section>
+
+      <section id="interop-section" class="interop" aria-labelledby="interop-heading">
+        <h2 id="interop-heading">Connect another agentic site</h2>
+        <p class="small muted">Open Agentic Web (MVP Profile 0.3) interoperability: enter any agentic site URL to fetch its <code>agent-manifest.json</code> over CORS, inspect its declared agents and <code>sly_data</code> rules, and—when compatible—call a read-only action with explicit consent.</p>
+        <form id="interop-form" class="interop-form" novalidate>
+          <label class="visually-hidden" for="interop-url">Agentic site URL</label>
+          <input id="interop-url" name="url" type="url" placeholder="https://sns-snap-fl.onrender.com (or any MVP Profile 0.3 site URL)" autocomplete="off">
+          <button type="submit" class="primary">Inspect manifest</button>
+        </form>
+        <div class="interop-quick-row">
+          <span class="small muted">Quick inspect:</span>
+          <div id="interop-quick" class="interop-quick"></div>
+        </div>
+        <div id="interop-result" aria-live="polite"></div>
+        <details class="interop-expose">
+          <summary>Call Safety Net Switchboard agents from your own site</summary>
+          <p class="small muted">Every site below publishes a CORS-enabled (<code>Access-Control-Allow-Origin: *</code>) <code>agent-manifest.json</code>, resolved network JSON, and <code>links.json</code> conforming to MVP Profile 0.3, with <code>sly_data</code> deny-by-default (<code>[]</code>).</p>
+          <ul id="interop-expose-list" class="small"></ul>
+        </details>
+      </section>
       </div>
       <aside id="agent-panel" class="agent-panel" aria-labelledby="agent-panel-heading">
         <div class="agent-panel-head">

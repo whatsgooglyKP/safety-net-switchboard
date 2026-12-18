@@ -150,6 +150,12 @@ try {
     assert.match(call.duration, /took \d/, `${p.id} call shows timing`);
     assert.ok(call.answer.length > 10, `${p.id} call shows the answer`);
     assert.ok(call.raw.includes('"args"') && call.raw.includes('"ok": true'), `${p.id} raw JSON holds the real request and response`);
+    assert.ok(call.text.includes("sly_data: deny-by-default"), `${p.id} call shows sly_data deny-by-default boundary`);
+    const disc = steps.find((x) => x.kind === "discover" && x.peer === p.id);
+    assert.ok(disc && disc.contacted && disc.text.includes("agent-manifest.json"), `panel lists manifest discovery for ${p.id}`);
+    // Every displayed result card has a direct official source link outside <details>.
+    const directLink = await page.locator(`.result[data-program="${p.id}"] > p.estimate a[href^="https://"], .result[data-program="${p.id}"] > p a[href^="https://"]`).first().getAttribute("href");
+    assert.ok(directLink && directLink.startsWith("https://"), `${p.id} result card links directly to verified official source`);
     // The panel's answer is the same status the result card shows.
     const cardStatus = await page.getAttribute(`.result[data-program="${p.id}"]`, "data-status");
     const wording = { likely_eligible: "Likely eligible", likely_not_eligible: "Likely not eligible" }[cardStatus];
@@ -207,6 +213,20 @@ try {
     });
   }
   await shot(page, "11-agent-panel-wide.png");
+  // External Open Agentic Web peer inspection & consent-gated call.
+  await page.fill("#interop-url", urls["wic-fl"]);
+  await page.click('#interop-form button[type="submit"]');
+  await page.waitForSelector('.interop-card[data-interop-origin]');
+  const interopText = await page.locator("#interop-result").innerText();
+  assert.ok(interopText.includes("fl_wic_screener") && interopText.includes("sly_data: deny-by-default"), "peer inspector shows discovered network and sly_data policy");
+  await page.click('[data-interop-call="get_program_rules"]');
+  await page.waitForSelector('.interop-call-result[data-interop-action="get_program_rules"]', { timeout: 15000 });
+  const afterInterop = await readPanel(page);
+  const extOrigin = new URL(urls["wic-fl"]).origin;
+  assert.ok(afterInterop.some((x) => x.kind === "discover" && x.peer === `ext:${extOrigin}`), "panel logs external peer manifest discovery");
+  assert.ok(afterInterop.some((x) => x.kind === "call" && x.peer === `ext:${extOrigin}` && x.text.includes("get_program_rules")), "panel logs consent-gated external peer call");
+  await page.locator("#interop-section").scrollIntoViewIfNeeded();
+  await shot(page, "14-external-peer-interop.png");
   await page.setViewportSize(wideSize);
   await shot(page, "05-navigator-full.png", { full: true });
 
