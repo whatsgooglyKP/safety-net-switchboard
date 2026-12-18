@@ -62,7 +62,11 @@ async function render() {
     const range = [period.effective_from, period.effective_to].filter(Boolean).join(" to ");
     periodLine.textContent = `${period.name}${range ? `, in effect ${range}` : ""}. ${period[Object.keys(LABELS).find((k) => period[k]?.basis)]?.basis || ""}`;
     renderLimits(period, document.querySelector("#limits"));
-    if (period.benefit) document.querySelector("#benefit").textContent = `${period.benefit.label}: ${period.benefit.text}`;
+    if (period.benefit) {
+      const b = document.querySelector("#benefit");
+      b.replaceChildren(document.createTextNode(`${period.benefit.label}: ${period.benefit.text} `));
+      if (summary.sources?.[0]?.url) b.append(el("a", "(Official source)", { href: summary.sources[0].url, rel: "noopener", target: "_blank" }));
+    }
   }
   const unverified = document.querySelector("#unverified");
   for (const line of summary.unverified) unverified.append(el("p", `Not yet verified: ${line}`, { class: "todo" }));

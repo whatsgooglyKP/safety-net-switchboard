@@ -35,6 +35,7 @@ try {
     const networkUrl = `${urls[s.id]}/${s.network}`;
     run(`check_partner ${networkUrl} (any caller)`, [join(SCRIPTS, "check_partner.mjs"), networkUrl]);
   }
+  run(`MVP Profile 0.3 audit (${LIVE ? "live" : "local"} + CORS)`, [join(ROOT, "tools/audit-spec.mjs"), LIVE ? "--live" : "--check-http"]);
 } finally { server.kill(); }
 
 console.log("\nSummary:");

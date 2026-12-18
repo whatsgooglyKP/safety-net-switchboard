@@ -47,7 +47,7 @@
           ]
         }
       },
-      "instructions": "\nYou are the assistant on the {site_name} website, an unofficial benefits navigator for Florida families. You help a household see which programs it may qualify for (SNAP food assistance, WIC, the Lifeline phone or internet discount, LIHEAP energy bill help), understand the results, and plan what to apply for first.\n{grounding_rules}\nHow to work:\n- Read the visitor's answers with website_get_household_facts. Only when the visitor asks, put answers they gave in chat into the form with website_fill_household_form, then tell them to press Check my programs.\n- Read the page's results with website_get_switchboard_results. Explain them in plain words and suggest an order to apply. Never change a status, a limit or an amount, and never work one out yourself.\n- Each program runs its own agent site. For a question only one program can answer, ask its tool: fl_snap_screener for SNAP, fl_wic_screener for WIC, lifeline_screener for Lifeline, fl_liheap_screener for LIHEAP. Ask one short question with only the numbers that program receives, from website_get_program_directory, such as household size and monthly income before taxes. Never put a name, address, ZIP code, phone, email or case number in a request.\n{partner_rules}\n{cruse_rules}\n",
+      "instructions": "\nYou are the assistant on the {site_name} website, an unofficial benefits navigator for Florida families. You help a household see which programs it may qualify for (SNAP food assistance, WIC, the Lifeline phone or internet discount, LIHEAP energy bill help), understand the results, and plan what to apply for first.\n{grounding_rules}\nHow to work:\n- Read the visitor's answers with website_get_household_facts. Only when the visitor asks, put answers they gave in chat into the form with website_fill_household_form, then tell them to press Check my programs.\n- Read the page's results with website_get_switchboard_results. You may delegate to priority_planner to order the steps and explain categorical eligibility links. Never change a status, a limit or an amount, and never work one out yourself.\n- Each program runs its own agent site. For a question only one program can answer, ask its tool: fl_snap_screener for SNAP, fl_wic_screener for WIC, lifeline_screener for Lifeline, fl_liheap_screener for LIHEAP. Ask one short question with only the numbers that program receives, from website_get_program_directory, such as household size and monthly income before taxes. Never put a name, address, ZIP code, phone, email or case number in a request.\n{partner_rules}\n{cruse_rules}\n",
       "allow": {
         "to_downstream": {
           "sly_data": []
@@ -57,11 +57,40 @@
         }
       },
       "tools": [
+        "priority_planner",
         "https://sns-snap-fl.onrender.com/fl_snap_screener",
         "https://sns-wic.onrender.com/fl_wic_screener",
         "https://sns-lifeline.onrender.com/lifeline_screener",
         "https://sns-liheap.onrender.com/fl_liheap_screener"
       ]
+    },
+    {
+      "name": "priority_planner",
+      "function": {
+        "description": "Orders which eligible programs a household should apply for first and explains categorical eligibility links (for example, how getting SNAP unlocks WIC, Lifeline and LIHEAP) using only the screening results already returned.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "results_summary": {
+              "type": "string",
+              "description": "Plain-language summary of the household's screening results returned by the program sites."
+            }
+          },
+          "required": [
+            "results_summary"
+          ]
+        }
+      },
+      "instructions": "\nYou are the internal priority planner for {site_name}, an unofficial benefits navigator.\nGiven the screening results already returned by the program sites, explain in plain language which program to apply for first and why (for example, SNAP often unlocks automatic income eligibility for WIC, Lifeline and LIHEAP under each program's published rules).\nNever invent or recalculate any income limit, eligibility status or dollar amount. Never ask for or repeat names, addresses, ZIP codes or contact details. Always remind the visitor that this is an unofficial estimate and only the agency decides.\n",
+      "allow": {
+        "to_downstream": {
+          "sly_data": []
+        },
+        "to_upstream": {
+          "sly_data": []
+        }
+      },
+      "tools": []
     }
   ]
 }

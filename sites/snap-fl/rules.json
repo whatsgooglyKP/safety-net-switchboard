@@ -4,8 +4,15 @@
   "jurisdiction": "Florida",
   "unofficial": true,
   "who_it_is_for": "Florida households with low income, to buy groceries. Florida's Department of Children and Families (DCF) runs it as Food Assistance.",
-  "checked": "2026-12-06",
+  "checked": "2026-12-18",
   "sources": [
+    {
+      "id": "dcf-appendix-a1-fy27",
+      "title": "Florida DCF ESS Policy Manual, Appendix A-1: FY 2027 Food Assistance income limits, allotments, deductions, and $445 Standard Utility Allowance",
+      "url": "https://ffic.myflfamilies.com/manual/essfiles/31176.pdf",
+      "effective": "2026-10-01 to 2027-09-30",
+      "checked": "2026-12-18"
+    },
     {
       "id": "fns-cola-fy27",
       "title": "USDA FNS: SNAP Cost-of-Living Adjustment (COLA) Information, FY 2027 standards, allotments and deductions",
@@ -220,8 +227,7 @@
           8340,
           9288
         ],
-        "each_additional": 948,
-        "derived": "2 x the FNS 100% net limit, the method DCF's own 2024 chart uses"
+        "each_additional": 948
       },
       "max_allotment": {
         "by_size": [
@@ -253,18 +259,20 @@
       "excess_shelter_cap": 769,
       "asset_limit": 3000,
       "asset_limit_elderly_disabled": 4750,
-      "florida_sua": null,
+      "florida_sua": {
+        "heating_cooling": 445,
+        "basic": 360,
+        "telephone": 58
+      },
       "sources": [
+        "dcf-appendix-a1-fy27",
         "fns-cola-fy27",
         "fns-fy27-allot-pdf",
         "dcf-chart-2024",
         "ecfr-273-9",
         "ecfr-273-10"
       ],
-      "unverified": [
-        "Florida's 200% gross limits are derived (2 x the FNS 100% net limit, DCF's 2024 method). TODO: confirm against a current DCF chart.",
-        "Florida's FY 2027 standard utility allowance is not published on the FNS page yet. TODO: add it. Until then the benefit estimate leaves the utility allowance out, which can make it lower than the real amount."
-      ]
+      "unverified": []
     }
   ],
   "notes": [

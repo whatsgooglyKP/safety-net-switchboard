@@ -392,13 +392,23 @@ export class Switchboard {
     const reasons = el("ul");
     for (const r of result.reasons) reasons.append(el("li", r));
     card.append(reasons);
+    const primarySource = result.sources?.[0];
     if (result.estimate) {
       const amount = typeof result.estimate.monthly_amount === "number" ? `${money(result.estimate.monthly_amount)} a month` : "";
       const est = el("p", null, { class: "estimate" });
       est.append(el("strong", `${result.estimate.label}${amount ? ": " : ""}`), document.createTextNode(amount || result.estimate.text || ""));
       if (amount && result.estimate.text) est.append(el("span", result.estimate.text, { class: "small muted estimate-how" }));
       if (result.estimate.how) est.append(el("span", result.estimate.how, { class: "small muted estimate-how" }));
+      if (primarySource?.url) {
+        const srcLine = el("span", "Official source: ", { class: "small muted estimate-how" });
+        srcLine.append(el("a", primarySource.title, { href: primarySource.url, rel: "noopener", target: "_blank" }));
+        est.append(srcLine);
+      }
       card.append(est);
+    } else if (primarySource?.url) {
+      const srcLine = el("p", "Official limit source: ", { class: "small muted" });
+      srcLine.append(el("a", primarySource.title, { href: primarySource.url, rel: "noopener", target: "_blank" }));
+      card.append(srcLine);
     }
     if (result.next_steps?.length) {
       const next = el("ul", null, { class: "next" });

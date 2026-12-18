@@ -10,14 +10,15 @@ const load = (site) => JSON.parse(readFileSync(new URL(`../sites/${site}/rules.j
 const snap = load("snap-fl"), wic = load("wic-fl"), lifeline = load("lifeline"), liheap = load("liheap-fl");
 const demo = { household_size: 3, monthly_gross_income: 3300, monthly_earned_income: 3300, monthly_housing_cost: 1100, pays_heating_or_cooling: true };
 
-test("SNAP FY2027 demo household: $81 estimate, utility allowance flagged", () => {
-  const r = screenSnap(snap, { ...demo, as_of: "2026-12-06" });
+test("SNAP FY2027 demo household: $181 estimate with verified $445 DCF SUA", () => {
+  const r = screenSnap(snap, { ...demo, as_of: "2026-12-18" });
   assert.equal(r.status, "likely_eligible");
   assert.equal(r.rules_period.name, "FY 2027");
-  // 3300 - 660 - 217 = 2423; shelter 1100 - 1211.5 < 0; 30% of 2423 = 726.9 -> 727; 808 - 727 = 81
-  assert.equal(r.estimate.monthly_amount, 81);
+  // 3300 - 660 - 217 = 2423; shelter (1100 + 445) - 1211.5 = 333.5; net = 2089.5; 30% = 626.85 -> 627; 808 - 627 = 181
+  assert.equal(r.estimate.monthly_amount, 181);
+  assert.equal(r.numbers.utility_allowance, 445);
   assert.equal(r.numbers.florida_gross_limit_monthly, 4554);
-  assert.ok(r.unverified.some((u) => u.includes("utility allowance")));
+  assert.deepEqual(r.unverified, []);
   assert.equal(r.unofficial, true);
 });
 
@@ -71,13 +72,23 @@ test("Lifeline: 135% annual limit, or SNAP", () => {
   assert.equal(bySize(selectPeriod(lifeline, "2026-12-06").income_limit_annual, 9), 82890);
   assert.equal(no.estimate, null);
   assert.equal(thresholdScreen(lifeline, { household_size: 3, monthly_gross_income: 3000 }).estimate.monthly_amount, 9.25);
+  const p26 = selectPeriod(lifeline, "2026-12-18");
+  assert.equal(p26.effective_from, "2026-02-25");
+  assert.deepEqual(p26.unverified, []);
 });
 
-test("LIHEAP: pays own bill, 60% SMI, no guess past 8 people", () => {
-  assert.equal(thresholdScreen(liheap, { household_size: 3, monthly_gross_income: 3300, pays_heating_or_cooling: true }).status, "likely_eligible");
-  assert.equal(thresholdScreen(liheap, { household_size: 3, monthly_gross_income: 3300, pays_heating_or_cooling: false }).status, "likely_not_eligible");
-  assert.equal(thresholdScreen(liheap, { household_size: 9, monthly_gross_income: 3300, pays_heating_or_cooling: true }).status, "cannot_tell");
-  assert.equal(thresholdScreen(liheap, { household_size: 3, monthly_gross_income: 4400, pays_heating_or_cooling: true }).status, "likely_not_eligible");
+test("LIHEAP: pays own bill, FY 2027 60% SMI including 9+ person households (45 CFR 96.85)", () => {
+  const ok = thresholdScreen(liheap, { household_size: 3, monthly_gross_income: 3300, pays_heating_or_cooling: true, as_of: "2026-12-18" });
+  assert.equal(ok.status, "likely_eligible");
+  assert.equal(ok.numbers.income_limit_annual, 54493);
+  assert.deepEqual(ok.unverified, []);
+  assert.equal(thresholdScreen(liheap, { household_size: 3, monthly_gross_income: 3300, pays_heating_or_cooling: false, as_of: "2026-12-18" }).status, "likely_not_eligible");
+  const size9 = thresholdScreen(liheap, { household_size: 9, monthly_gross_income: 3300, pays_heating_or_cooling: true, as_of: "2026-12-18" });
+  assert.equal(size9.status, "likely_eligible");
+  assert.equal(size9.numbers.income_limit_annual, 91470);
+  const size9fy26 = thresholdScreen(liheap, { household_size: 9, monthly_gross_income: 3300, pays_heating_or_cooling: true, as_of: "2026-06-01" });
+  assert.equal(size9fy26.numbers.income_limit_annual, 87190);
+  assert.equal(thresholdScreen(liheap, { household_size: 3, monthly_gross_income: 4600, pays_heating_or_cooling: true, as_of: "2026-12-18" }).status, "likely_not_eligible");
 });
 
 test("Limit tables match the 2026 HHS poverty guidelines ($15,960 + $5,680 per person)", () => {

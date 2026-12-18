@@ -8,6 +8,7 @@ Florida households with low income, to buy groceries. Florida's Department of Ch
 
 ### Sources
 
+- [Florida DCF ESS Policy Manual, Appendix A-1: FY 2027 Food Assistance income limits, allotments, deductions, and $445 Standard Utility Allowance](https://ffic.myflfamilies.com/manual/essfiles/31176.pdf). Effective: 2026-10-01 to 2027-09-30. Checked 2026-12-18.
 - [USDA FNS: SNAP Cost-of-Living Adjustment (COLA) Information, FY 2027 standards, allotments and deductions](https://www.fns.usda.gov/snap/allotment/cola). Effective: 2026-10-01 to 2027-09-30. Checked 2026-12-06.
 - [USDA FNS: SNAP FY 2027 Maximum Allotments and Deductions (PDF)](https://www.fns.usda.gov/sites/default/files/resource-files/snap-fy27maximumAllotments-deductions.pdf). Effective: 2026-10-01 to 2027-09-30. Checked 2026-12-06.
 - [USDA FNS: SNAP FY 2026 Cost-of-Living Adjustments memo (Aug 13, 2025)](https://www.fns.usda.gov/snap/allotment/cola/fy26). Effective: 2025-10-01 to 2026-09-30. Checked 2026-12-06.
@@ -45,7 +46,7 @@ Sources: fns-cola-fy26, fns-fy26-allot-pdf, fns-fy26-min-pdf, fns-sua-fy26, dcf-
 | --- | --- |
 | net_limit_100 | by_size: [1330,1804,2277,2750,3224,3697,4170,4644], each_additional: 474 |
 | gross_limit_130 | by_size: [1729,2345,2960,3575,4191,4806,5421,6037], each_additional: 616 |
-| florida_gross_limit_200 | by_size: [2660,3608,4554,5500,6448,7394,8340,9288], each_additional: 948, derived: 2 x the FNS 100% net limit, the method DCF's own 2024 chart uses |
+| florida_gross_limit_200 | by_size: [2660,3608,4554,5500,6448,7394,8340,9288], each_additional: 948 |
 | max_allotment | by_size: [306,562,808,1023,1217,1463,1616,1841], each_additional: 225, each_additional_note: FNS lists $225 per added person for sizes 9 to 17; this site screens up to 17. |
 | max_household_size | 17 |
 | min_benefit_1_2_people | 25 |
@@ -53,11 +54,9 @@ Sources: fns-cola-fy26, fns-fy26-allot-pdf, fns-fy26-min-pdf, fns-sua-fy26, dcf-
 | excess_shelter_cap | 769 |
 | asset_limit | 3000 |
 | asset_limit_elderly_disabled | 4750 |
-| florida_sua | TODO (not published or not verified) |
+| florida_sua | heating_cooling: 445, basic: 360, telephone: 58 |
 
-Sources: fns-cola-fy27, fns-fy27-allot-pdf, dcf-chart-2024, ecfr-273-9, ecfr-273-10
-- **Not verified:** Florida's 200% gross limits are derived (2 x the FNS 100% net limit, DCF's 2024 method). TODO: confirm against a current DCF chart.
-- **Not verified:** Florida's FY 2027 standard utility allowance is not published on the FNS page yet. TODO: add it. Until then the benefit estimate leaves the utility allowance out, which can make it lower than the real amount.
+Sources: dcf-appendix-a1-fy27, fns-cola-fy27, fns-fy27-allot-pdf, dcf-chart-2024, ecfr-273-9, ecfr-273-10
 
 ## Florida WIC (`sites/wic-fl/rules.json`)
 
@@ -87,12 +86,13 @@ Households with low income, or that get certain benefits, for a monthly discount
 ### Sources
 
 - [USAC: Lifeline Consumer Eligibility (135% of the 2026 Federal Poverty Guidelines)](https://www.usac.org/lifeline/consumer-eligibility/). Effective: 2026 Federal Poverty Guidelines table. Checked 2026-12-06.
+- [USAC: Lifeline Newsletter – February 2026 (2026 Federal Poverty Guidelines update per Feb 25, 2026 bulletin)](https://www.usac.org/february-2026-newsletter). Effective: 2026-02-25 (following HHS 2026 FPG effective 2026-01-15). Checked 2026-12-18.
 - [LifelineSupport.org (USAC): Do I Qualify?](https://www.lifelinesupport.org/do-i-qualify/). Effective: 2026 Federal Poverty Guidelines table. Checked 2026-12-06.
 - [USAC webinar, March 11, 2026: updated Lifeline income qualifications for 2026](https://www.usac.org/wp-content/uploads/lifeline/documents/training/2026/Lifeline-March-2026-Webinar-How-to-Apply-for-Lifeline.pdf). Effective: announced 2026-03-11. Checked 2026-12-06.
 - [FCC: Lifeline Support for Affordable Communications ($9.25 monthly discount)](https://www.fcc.gov/lifeline-consumers). Effective: current. Checked 2026-12-06.
 - [47 CFR 54.409: consumer qualification for Lifeline (135% or SNAP, Medicaid, SSI, Federal Public Housing Assistance, Veterans and Survivors Pension)](https://www.ecfr.gov/current/title-47/chapter-I/subchapter-B/part-54/subpart-E/section-54.409). Effective: current regulation. Checked 2026-12-06.
 
-### 2026 Federal Poverty Guidelines table (null to null)
+### 2026 Federal Poverty Guidelines table (2026-02-25 to null)
 
 | Value | By household size or amount |
 | --- | --- |
@@ -100,8 +100,7 @@ Households with low income, or that get certain benefits, for a monthly discount
 | fpg_check | year: 2026, percent: 135, table: income_limit_annual |
 | benefit | label: Lifeline discount, monthly_amount: 9.25, text: Up to $9.25 a month off one phone or internet plan (more on Tribal lands). |
 
-Sources: usac-eligibility, lifeline-qualify, usac-webinar-2026, fcc-lifeline, cfr-54-409
-- **Not verified:** USAC does not print an exact start date for its 2026 table; it announced the update on March 11, 2026. TODO: add the 2027 table when USAC posts it.
+Sources: usac-eligibility, usac-feb2026-newsletter, lifeline-qualify, usac-webinar-2026, fcc-lifeline, cfr-54-409
 
 ## Florida LIHEAP (home energy help) (`sites/liheap-fl/rules.json`)
 
@@ -109,27 +108,34 @@ Florida households with low income that pay their own home heating or cooling bi
 
 ### Sources
 
-- [FloridaCommerce: Low-Income Home Energy Assistance Program (60% of Florida State Median Income table)](https://floridajobs.org/community-development/Low-Income-Home-Energy-Assistance-Program). Effective: as posted; the page does not print an effective date. Checked 2026-12-06.
-- [Florida LIHEAP portal (FloridaCommerce partner): FAQ, categorical eligibility through SNAP, TANF or SSI](https://floridaliheap.com/faq). Effective: as posted. Checked 2026-12-06.
-- [LIHEAP Clearinghouse (HHS ACF): Florida profile, FY 2026 benefit amounts and program dates (updated 08/18/2026)](https://liheapch.acf.gov/profiles/Florida.htm). Effective: FY 2026. Checked 2026-12-06.
+- [HHS ACF: FY 2027 LIHEAP State Median Income Table by Household Size (Attachment 4, sizes 1–12 and 45 CFR 96.85 formula)](https://www.acf.hhs.gov/sites/default/files/documents/ocs/COMM_LIHEAP_Att4SMITable_States_FY2027.pdf). Effective: 2026-10-01 to 2027-09-30. Checked 2026-12-18.
+- [HHS ACF: LIHEAP-IM-2026-01 (Mandatory FY 2027 SMI estimates and 45 CFR 96.85 household-size scaling)](https://acf.gov/ocs/policy-guidance/liheap-im2026-01-federal-poverty-guidelines-fpg-and-state-median-income-smi). Effective: 2026-10-01 to 2027-09-30. Checked 2026-12-18.
+- [FloridaCommerce: FFY 2027 LIHEAP State Model Plan (60% SMI for all household sizes including 9+, $1,000 year-round crisis max)](https://www.floridajobs.org/docs/default-document-library/ffy2027_comm_liheap_model-plan.pdf). Effective: 2026-10-01 to 2027-09-30. Checked 2026-12-18.
+- [FloridaCommerce: Low-Income Home Energy Assistance Program](https://floridajobs.org/community-development/Low-Income-Home-Energy-Assistance-Program). Effective: currently displays FY 2026 table (60% SMI). Checked 2026-12-18.
+- [HHS ACF: FY 2026 LIHEAP State Median Income Table (IM-2025-02 Attachment 4, sizes 1–12)](https://www.acf.hhs.gov/sites/default/files/documents/ocs/COMM_LIHEAP_IM2025-02_SMIStateTable_Att4.pdf). Effective: 2025-10-01 to 2026-09-30. Checked 2026-12-18.
+- [Florida LIHEAP portal (FloridaCommerce partner): FAQ, categorical eligibility through SNAP, TANF or SSI](https://floridaliheap.com/faq). Effective: as posted. Checked 2026-12-18.
+- [LIHEAP Clearinghouse (HHS ACF): Florida profile, FY 2026 benefit amounts and program dates (updated 08/18/2026)](https://liheapch.acf.gov/profiles/Florida.htm). Effective: FY 2026. Checked 2026-12-18.
 
-### FloridaCommerce table as posted (60% of State Median Income) (null to null)
+### FY 2026 (60% of Florida State Median Income) (2025-10-01 to 2026-09-30)
 
 | Value | By household size or amount |
 | --- | --- |
-| income_limit_annual | by_size: [32155,42049,51943,61837,71730,81624,83479,85335], each_additional: TODO, basis: gross household income, 60% of Florida State Median Income |
+| income_limit_annual | by_size: [32155,42049,51943,61837,71730,81624,83479,85335,87190,89045,90900,92755], each_additional: 1855, basis: gross annual household income, 60% of Florida FY 2026 State Median Income (45 CFR 96.85: +3% of 4-person 60% SMI per person above 6) |
 | benefit | label: Possible help, text: Heating or cooling help from $400 to $1,350, and crisis help up to $2,000 a year (FY 2026 amounts). Funds are limited and paid to the utility. |
-| season | Heating Oct 1 to Mar 31, cooling Apr 1 to Sep 30, crisis help all year (FY 2026 dates). |
+| season | Heating Oct 1 to Mar 31, cooling Apr 1 to Sep 30, crisis help all year. |
 
-Sources: flcommerce-liheap, fl-liheap-faq, liheapch-fl
-- **Not verified:** FloridaCommerce's page does not say which federal fiscal year its income table is for. TODO: confirm the effective date with FloridaCommerce or the FFY 2027 state plan.
-- **Not verified:** No verified limit for households of 9 or more. TODO: add from the FFY 2027 state plan.
+Sources: hhs-acf-smi-fy26, flcommerce-liheap, fl-liheap-faq, liheapch-fl
+
+### FY 2027 (60% of Florida State Median Income) (2026-10-01 to 2027-09-30)
+
+| Value | By household size or amount |
+| --- | --- |
+| income_limit_annual | by_size: [33733,44113,54493,64873,75252,85632,87578,89524,91470,93417,95363,97309], each_additional: 1946, basis: gross annual household income, 60% of Florida FY 2027 State Median Income (mandatory per HHS ACF LIHEAP-IM-2026-01; 45 CFR 96.85: +3% of 4-person 60% SMI per person above 6) |
+| benefit | label: Possible help, text: Year-round crisis help up to $1,000 (FFY 2027 State Plan) and seasonal heating/cooling help ($400–$1,350 in FY 2026). Funds are limited and paid to the utility. |
+| season | Heating Oct 1 to Mar 31, cooling Apr 1 to Sep 30, crisis help all year. |
+
+Sources: hhs-acf-smi-fy27, hhs-acf-im-2026-01, flcommerce-plan-fy27, flcommerce-liheap, fl-liheap-faq, liheapch-fl
 
 ## Everything still marked TODO
 
 - Florida SNAP (Food Assistance), FY 2026: Florida's 200% gross limits are derived (2 x the FNS 100% net limit, DCF's 2024 method). TODO: confirm against a current DCF chart.
-- Florida SNAP (Food Assistance), FY 2027: Florida's 200% gross limits are derived (2 x the FNS 100% net limit, DCF's 2024 method). TODO: confirm against a current DCF chart.
-- Florida SNAP (Food Assistance), FY 2027: Florida's FY 2027 standard utility allowance is not published on the FNS page yet. TODO: add it. Until then the benefit estimate leaves the utility allowance out, which can make it lower than the real amount.
-- Lifeline (phone or internet discount), 2026 Federal Poverty Guidelines table: USAC does not print an exact start date for its 2026 table; it announced the update on March 11, 2026. TODO: add the 2027 table when USAC posts it.
-- Florida LIHEAP (home energy help), FloridaCommerce table as posted (60% of State Median Income): FloridaCommerce's page does not say which federal fiscal year its income table is for. TODO: confirm the effective date with FloridaCommerce or the FFY 2027 state plan.
-- Florida LIHEAP (home energy help), FloridaCommerce table as posted (60% of State Median Income): No verified limit for households of 9 or more. TODO: add from the FFY 2027 state plan.
