@@ -14,7 +14,19 @@ own agent site without touching the navigator's code.
 | `template/index.html`, `page.js`, `styles.css` | The program's own page: limits in effect, sources, unverified values, and its assistant. |
 | `template/network.hocon.tmpl`, `agent-manifest.json.tmpl`, `_headers.tmpl` | The MVP Profile 0.3 files. `generate.mjs` fills them in and runs the spec's `build_network.mjs`. |
 
-## Add a program
+## Build a standalone program-agent site (community CLI)
+
+You can generate a complete, self-contained Open Agentic Web (MVP Profile 0.3) program site outside this repo from any cited `rules.json`:
+
+```bash
+node program-kit/cli.mjs init --out ./my-program --id county-transit --name "County Transit Discount" --short Transit
+node program-kit/cli.mjs build --rules program-kit/examples/demo-fpl-screener.rules.json --out ./demo-site
+node program-kit/cli.mjs validate --site ./demo-site --production
+```
+
+See **[docs/build-your-own-program-agent.md](../docs/build-your-own-program-agent.md)** for the complete 5-minute guide, rules contract, and deployment steps.
+
+## Add a program to this switchboard
 
 ```powershell
 node program-kit/new-program.mjs --id tx-wic --network tx_wic_screener --name "Texas WIC" --short WIC --port 8085

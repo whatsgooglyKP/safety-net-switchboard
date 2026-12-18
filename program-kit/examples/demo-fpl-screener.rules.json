@@ -1,0 +1,67 @@
+{
+  "program": "Example 150% FPL Community Discount",
+  "program_id": "demo-fpl-discount",
+  "jurisdiction": "Example (uses official 2026 HHS Federal Poverty Guidelines, 48 contiguous states & DC)",
+  "unofficial": true,
+  "who_it_is_for": "Example toolkit demonstration using real 2026 HHS Federal Poverty Guidelines at 150% FPL. Replace with your agency or program's official published table before deploying.",
+  "checked": "2026-12-18",
+  "sources": [
+    {
+      "id": "hhs-fpg-2026",
+      "title": "HHS ASPE: 2026 Poverty Guidelines for the 48 Contiguous States and the District of Columbia",
+      "url": "https://aspe.hhs.gov/topics/poverty-economic-mobility/poverty-guidelines",
+      "effective": "2026-01-15 to 2027-01-31",
+      "checked": "2026-12-18"
+    }
+  ],
+  "screen": {
+    "kind": "income_threshold",
+    "limit_key": "income_limit_monthly",
+    "limit_basis": "monthly",
+    "categorical": {
+      "programs": ["snap", "medicaid"],
+      "labels": {
+        "snap": "SNAP",
+        "medicaid": "Medicaid"
+      },
+      "reason": "Example rule: households already receiving SNAP or Medicaid are counted as income-eligible."
+    },
+    "headlines": {
+      "likely_eligible": "Likely eligible for the 150% FPL Community Discount (example)",
+      "likely_not_eligible": "Income is over the 150% FPL example limit"
+    }
+  },
+  "periods": [
+    {
+      "name": "2026 HHS Federal Poverty Guidelines (150% FPL)",
+      "effective_from": "2026-01-15",
+      "effective_to": "2027-01-31",
+      "income_limit_monthly": {
+        "by_size": [1995, 2705, 3415, 4125, 4835, 5545, 6255, 6965],
+        "each_additional": 710,
+        "basis": "gross monthly household income, 150% of 2026 HHS Federal Poverty Guidelines (48 contiguous states & DC)"
+      },
+      "fpg_check": {
+        "year": 2026,
+        "percent": 150,
+        "table": "income_limit_monthly"
+      },
+      "benefit": {
+        "label": "Example discount",
+        "text": "Example toolkit demo — replace with your program's official benefit description."
+      },
+      "sources": ["hhs-fpg-2026"],
+      "unverified": []
+    }
+  ],
+  "notes": [
+    "This is a sample rules file for the Safety Net Switchboard Program-Agent Toolkit.",
+    "Dollar thresholds are exact 150% multiples of the official 2026 HHS Federal Poverty Guidelines ($15,960 base + $5,680 per additional household member, divided by 12)."
+  ],
+  "next_steps": [
+    {
+      "text": "Verify the 2026 HHS Federal Poverty Guidelines on ASPE.HHS.gov",
+      "url": "https://aspe.hhs.gov/topics/poverty-economic-mobility/poverty-guidelines"
+    }
+  ]
+}

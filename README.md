@@ -67,7 +67,7 @@ and the navigator's only write is filling its own form.
 | --- | --- |
 | `sites/navigator/` | The navigator site (form, consent cards, results, assistant) |
 | `sites/snap-fl/`, `sites/wic-fl/`, `sites/lifeline/`, `sites/liheap-fl/` | One program site each; `rules.json` holds every number with sources |
-| `program-kit/` | The reusable kit: screening library, templates, `new-program.mjs` (see its README) |
+| `program-kit/` | Standalone Program-Agent Generator CLI (`cli.mjs`), screening library, templates, and verified example ([guide](docs/build-your-own-program-agent.md)) |
 | `sites.config.json` | Site names, ports, local and production URLs |
 | `tools/generate.mjs` | Fills templates, copies the runtime, builds and validates every network |
 | `tools/serve-all.mjs` | Serves all five sites on their own local origins, with CORS |
@@ -77,6 +77,17 @@ and the navigator's only write is filling its own form.
 | `tools/check-sources.mjs` | Checks every cited source URL still answers |
 | `vendor/agentify-website/` | The spec's runtime and scripts, unchanged (Apache-2.0, commit in `UPSTREAM_COMMIT.txt`) |
 | `RULES.md` | Every rule value, its source and effective dates, and what is still TODO |
+
+## Build your own program agent (reusable community toolkit)
+
+Any civic developer, agency, or nonprofit can generate a standalone, MVP Profile 0.3 conforming program-agent site from a single cited `rules.json`:
+
+```bash
+node program-kit/cli.mjs build --rules program-kit/examples/demo-fpl-screener.rules.json --out ./demo-site
+node program-kit/cli.mjs validate --site ./demo-site --production
+```
+
+Once hosted over HTTPS with CORS, paste its URL into the navigator's **Connect another agentic site** drawer to inspect its manifest and call its read-only actions with consent. Full guide: **[docs/build-your-own-program-agent.md](docs/build-your-own-program-agent.md)**.
 
 ## Run it on Windows (PowerShell, no WSL)
 
