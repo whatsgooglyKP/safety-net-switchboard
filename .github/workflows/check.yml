@@ -28,13 +28,10 @@ jobs:
         run: npm test
       - name: Full check suite
         run: node tools/check-all.mjs
-      - name: Note whether live HHS and USDA answer this runner
-        continue-on-error: true
-        run: |
-          echo "HHS $(curl -sS -m 25 -o /tmp/hhs.json -w "%{http_code}" -A "Mozilla/5.0 (source link check)" "https://aspe.hhs.gov/topics/poverty-economic-mobility/poverty-guidelines/api/2026/us/3")"
-          echo "USDA $(curl -sS -m 25 -o /dev/null -w "%{http_code}" -A "Mozilla/5.0 (source link check)" "https://services1.arcgis.com/RLQu0rK7h4kbsBq5/arcgis/rest/services/snap_retailer_location_data/FeatureServer/0?f=json")"
-      - name: Browser end-to-end
+      - name: Browser end-to-end with labeled fixtures
         run: node tools/e2e.mjs
+      - name: Production headers and CSP
+        run: node tools/e2e-csp.mjs
       - name: Restore production URLs
         if: always()
         run: node tools/generate.mjs --env production

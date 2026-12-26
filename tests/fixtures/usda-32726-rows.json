@@ -1,0 +1,159 @@
+{
+  "fixture": true,
+  "label": "TEST FIXTURE captured from a real public response. Not a live lookup.",
+  "captured_at": "2026-12-26",
+  "http_status": 200,
+  "source_url": "https://services1.arcgis.com/RLQu0rK7h4kbsBq5/arcgis/rest/services/snap_retailer_location_data/FeatureServer/0/query?where=Zip_Code%3D%2732726%27+AND+State%3D%27FL%27&outFields=Store_Name%2CStore_Street_Address%2CCity%2CState%2CZip_Code%2CStore_Type&orderByFields=Store_Name&returnGeometry=false&resultRecordCount=8&f=json",
+  "body": {
+    "objectIdFieldName": "ObjectId",
+    "uniqueIdField": {
+      "name": "ObjectId",
+      "isSystemMaintained": true
+    },
+    "globalIdFieldName": "",
+    "geometryType": "esriGeometryPoint",
+    "spatialReference": {
+      "wkid": 102100,
+      "latestWkid": 3857
+    },
+    "fields": [
+      {
+        "name": "Store_Name",
+        "type": "esriFieldTypeString",
+        "alias": "Store Name",
+        "sqlType": "sqlTypeNVarchar",
+        "length": 4000,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "Store_Street_Address",
+        "type": "esriFieldTypeString",
+        "alias": "Store Street Address",
+        "sqlType": "sqlTypeNVarchar",
+        "length": 4000,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "City",
+        "type": "esriFieldTypeString",
+        "alias": "City",
+        "sqlType": "sqlTypeNVarchar",
+        "length": 4000,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "State",
+        "type": "esriFieldTypeString",
+        "alias": "State",
+        "sqlType": "sqlTypeNVarchar",
+        "length": 4000,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "Zip_Code",
+        "type": "esriFieldTypeString",
+        "alias": "Zip Code",
+        "sqlType": "sqlTypeNVarchar",
+        "length": 4000,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "Store_Type",
+        "type": "esriFieldTypeString",
+        "alias": "Store Type",
+        "sqlType": "sqlTypeNVarchar",
+        "length": 4000,
+        "domain": null,
+        "defaultValue": null
+      }
+    ],
+    "exceededTransferLimit": true,
+    "features": [
+      {
+        "attributes": {
+          "Store_Name": "3 Hermanos Food Market",
+          "Store_Street_Address": "1333 E Orange Ave",
+          "City": "Eustis",
+          "State": "FL",
+          "Zip_Code": "32726",
+          "Store_Type": "Convenience Store"
+        }
+      },
+      {
+        "attributes": {
+          "Store_Name": "7-Eleven 42347H",
+          "Store_Street_Address": "2700 E Orange Ave",
+          "City": "Eustis",
+          "State": "FL",
+          "Zip_Code": "32726",
+          "Store_Type": "Convenience Store"
+        }
+      },
+      {
+        "attributes": {
+          "Store_Name": "7-eleven Store #32607b 32607B",
+          "Store_Street_Address": "2002 N Highway 19",
+          "City": "Eustis",
+          "State": "FL",
+          "Zip_Code": "32726",
+          "Store_Type": "Convenience Store"
+        }
+      },
+      {
+        "attributes": {
+          "Store_Name": "7-eleven Store 36706B",
+          "Store_Street_Address": "2420 E Burleigh Blvd",
+          "City": "Eustis",
+          "State": "FL",
+          "Zip_Code": "32726",
+          "Store_Type": "Convenience Store"
+        }
+      },
+      {
+        "attributes": {
+          "Store_Name": "AA Discount Beverage",
+          "Store_Street_Address": "1201 N County Road 452",
+          "City": "Eustis",
+          "State": "FL",
+          "Zip_Code": "32726",
+          "Store_Type": "Convenience Store"
+        }
+      },
+      {
+        "attributes": {
+          "Store_Name": "ALDI 74333",
+          "Store_Street_Address": "1955 N State Road 19",
+          "City": "Eustis",
+          "State": "FL",
+          "Zip_Code": "32726",
+          "Store_Type": "Supermarket"
+        }
+      },
+      {
+        "attributes": {
+          "Store_Name": "Circle K 2722290",
+          "Store_Street_Address": "19516 E SR 44",
+          "City": "Eustis",
+          "State": "FL",
+          "Zip_Code": "32726",
+          "Store_Type": "Convenience Store"
+        }
+      },
+      {
+        "attributes": {
+          "Store_Name": "Circle K 2726233",
+          "Store_Street_Address": "2754 E State Route 44",
+          "City": "Eustis",
+          "State": "FL",
+          "Zip_Code": "32726",
+          "Store_Type": "Convenience Store"
+        }
+      }
+    ]
+  }
+}

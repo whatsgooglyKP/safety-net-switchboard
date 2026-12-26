@@ -10,7 +10,8 @@ import {
 } from "../sites/navigator/js/guards.js";
 import { thresholdScreen, validateScreenInput } from "../program-kit/lib/screener-kit.js";
 import { screenSnap, findStores } from "../sites/snap-fl/js/program.js";
-import { PAGE_CSP, BRIDGE_CSP, WORKER_CSP } from "../tools/headers.mjs";
+import { PAGE_CSP, BRIDGE_CSP, SNAP_BRIDGE_CSP, WORKER_CSP } from "../tools/headers.mjs";
+import { readFileSync as readFixture } from "node:fs";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const wic = JSON.parse(readFileSync(join(ROOT, "sites/wic-fl/rules.json"), "utf8"));
@@ -91,5 +92,23 @@ test("published headers keep CORS * on agent files and a strict worker CSP", () 
   }
   assert.ok(PAGE_CSP.includes("frame-ancestors 'none'"));
   assert.ok(BRIDGE_CSP.includes("frame-ancestors *"));
+  assert.ok(!BRIDGE_CSP.includes("arcgis.com"), "non-SNAP bridges stay connect-src self");
+  assert.ok(SNAP_BRIDGE_CSP.includes("https://services1.arcgis.com"), "SNAP bridge CSP must allow USDA retailer data");
   assert.ok(!PAGE_CSP.includes("unsafe-eval"));
+});
+
+test("browser fixtures are labeled captures of real HHS and USDA bodies", () => {
+  for (const name of ["hhs-2026-us-3.json", "hhs-2025-us-3.json", "usda-32726-count.json", "usda-32726-rows.json"]) {
+    const fixture = JSON.parse(readFixture(join(ROOT, "tests/fixtures", name), "utf8"));
+    assert.equal(fixture.fixture, true);
+    assert.match(fixture.label, /TEST FIXTURE/);
+    assert.equal(fixture.http_status, 200);
+    assert.ok(fixture.source_url.startsWith("https://"));
+    assert.ok(fixture.body);
+  }
+  const hhs = JSON.parse(readFixture(join(ROOT, "tests/fixtures/hhs-2026-us-3.json"), "utf8"));
+  assert.equal(hhs.body.data.income, "27320");
+  assert.equal(hhs.body.data.household_size, "3");
+  const count = JSON.parse(readFixture(join(ROOT, "tests/fixtures/usda-32726-count.json"), "utf8"));
+  assert.equal(count.body.count, 29);
 });

@@ -1,0 +1,17 @@
+{
+  "fixture": true,
+  "label": "TEST FIXTURE captured from a real public response. Not a live lookup.",
+  "captured_at": "2026-12-26",
+  "http_status": 200,
+  "source_url": "https://aspe.hhs.gov/topics/poverty-economic-mobility/poverty-guidelines/api/2025/us/3",
+  "body": {
+    "data": {
+      "year": "2025",
+      "household_size": "3",
+      "income": "26650",
+      "state": "US"
+    },
+    "method": "GET",
+    "status": 200
+  }
+}

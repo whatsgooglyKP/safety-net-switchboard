@@ -1,0 +1,10 @@
+{
+  "fixture": true,
+  "label": "TEST FIXTURE captured from a real public response. Not a live lookup.",
+  "captured_at": "2026-12-26",
+  "http_status": 200,
+  "source_url": "https://services1.arcgis.com/RLQu0rK7h4kbsBq5/arcgis/rest/services/snap_retailer_location_data/FeatureServer/0/query?where=Zip_Code%3D%2732726%27+AND+State%3D%27FL%27&returnCountOnly=true&f=json",
+  "body": {
+    "count": 29
+  }
+}

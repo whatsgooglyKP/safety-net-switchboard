@@ -114,7 +114,10 @@ npm test                       # unit tests only
 node tools/check-sources.mjs   # are the cited sources still online? (needs internet)
 npm install                    # once, for the browser test
 npx playwright install chromium
-node tools/e2e.mjs             # full browser flow; screenshots go to .\screenshots
+node tools/e2e.mjs             # browser flow with labeled HHS/USDA fixtures
+node tools/e2e-csp.mjs         # same flow with production headers; fails on CSP violations
+node tools/e2e.mjs --live      # hosted sites and the real HHS/USDA endpoints
+node tools/check-live.mjs      # are the live HHS and USDA endpoints answering?
 ```
 
 macOS/Linux use the same commands.
