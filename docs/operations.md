@@ -35,6 +35,8 @@ Python is not required to build or test. If you use Python for your own checks, 
 
 GitHub Actions runs the same checks on Ubuntu 24.04. That pin matters because `ubuntu-latest` is now Ubuntu 26.04, and the pinned Playwright 1.57 browser install does not support that image.
 
+HHS and USDA sometimes refuse datacenter or scripted requests with HTTP 403. The browser test still requires the live answer when those endpoints respond. If a runner is refused, the test checks that the page shows the error and that the program-site checks still finish. A local run on a normal network should still get the live HHS card and SNAP store list.
+
 ## Manual deploy (current live path)
 
 Render auto-deploy is set to `commit` on all five services, and `render.yaml` asks for the same. After the first Blueprint sync on 7 Dec 2026, every later live deploy was started by hand (`trigger: api`). A push to `main` has not been starting a new deploy.
