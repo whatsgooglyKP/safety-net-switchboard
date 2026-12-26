@@ -23,6 +23,7 @@ const run = (label, argv) => {
 
 for (const s of sites) run(`build_network --check ${s.folder}`, [join(SCRIPTS, "build_network.mjs"), join(ROOT, s.folder, `${s.network}.hocon`), "--manifest", join(ROOT, s.folder, "agent-manifest.json"), "--check"]);
 run("node --test tests/*.test.mjs", ["--test", "tests/*.test.mjs"]);
+if (LIVE) run("production URLs", [join(ROOT, "tools/check-production-urls.mjs")]);
 
 const server = LIVE ? { kill() {} } : spawn(process.execPath, [join(ROOT, "tools/serve-all.mjs")], { stdio: "ignore" });
 await new Promise((r) => setTimeout(r, LIVE ? 0 : 1500));

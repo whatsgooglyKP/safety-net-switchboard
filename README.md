@@ -119,18 +119,24 @@ node tools/e2e.mjs             # full browser flow; screenshots go to .\screensh
 
 macOS/Linux use the same commands.
 
-## Hosting (not deployed yet)
+## Hosting
 
-Each site is plain static files and needs its own origin. `render.yaml` describes five
-Render static sites with the required headers; it is not deployed. Before hosting:
+Each site is plain static files and needs its own origin. The five live sites are
+`sns-navigator`, `sns-snap-fl`, `sns-wic`, `sns-lifeline` and `sns-liheap` on
+`onrender.com`. `render.yaml` describes those Render static sites and their headers.
+Committed manifests and network files use the production URLs.
 
-1. Put the five real `https://` URLs in `sites.config.json` under `environments.production`.
-2. `node tools/generate.mjs --env production` (it refuses to build while URLs are TODO).
+1. Keep the five `https://` URLs in `sites.config.json` under `environments.production`.
+2. `node tools/generate.mjs --env production` before you commit or deploy.
 3. Serve these paths with `Access-Control-Allow-Origin: *`: `/agent-manifest.json`,
    `/<network>.network.json`, `/links.json`, `/agent-mcp.json`, `/.well-known/*`, and
    `/rules.json` (programs) or `/programs.json` (navigator). Each site's `_headers` file
    lists them, for hosts that read `_headers` (Netlify, Cloudflare Pages).
 4. Run `node vendor/agentify-website/scripts/check_partner.mjs https://<program>/<network> --origin https://<navigator>` for each program.
+
+Deploy, rollback, header checks and the current auto-deploy limitation are in
+[docs/operations.md](docs/operations.md). GitHub Actions runs the unit tests, the full
+check suite and the browser end-to-end test on every pull request.
 
 ## Live data
 

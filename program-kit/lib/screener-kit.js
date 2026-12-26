@@ -107,6 +107,8 @@ export function noPeriod(rules, asOf) {
  * then gross income against the period's limit table. rules.screen configures it.
  */
 export function thresholdScreen(rules, input) {
+  const invalid = validateScreenInput(input);
+  if (invalid) return invalid;
   const asOf = input.as_of || todayIso();
   const period = selectPeriod(rules, asOf);
   if (!period) return noPeriod(rules, asOf);
@@ -154,9 +156,30 @@ export function thresholdScreen(rules, input) {
 
 /** Load the site's rules.json from a URL on the site's own origin. */
 export async function loadRules(url) {
-  const response = await fetch(url, { credentials: "omit" });
+  const response = await fetch(url, { credentials: "omit", signal: AbortSignal.timeout(15000) });
   if (!response.ok) throw new Error(`rules.json answered ${response.status}`);
-  return response.json();
+  const text = await response.text();
+  if (text.length > 1_000_000) throw new Error("rules.json is too large to read.");
+  try { return JSON.parse(text); } catch { throw new Error("rules.json is not valid JSON."); }
+}
+
+/**
+ * Refuse screening input the schema would also reject, so a bad call cannot
+ * produce a made-up eligibility answer.
+ */
+export function validateScreenInput(input) {
+  if (!input || typeof input !== "object") return refuse("The screening request was empty.");
+  if (!Number.isInteger(input.household_size) || input.household_size < 1 || input.household_size > 20) {
+    return refuse("household_size must be a whole number from 1 to 20.", "household_size");
+  }
+  if (typeof input.monthly_gross_income !== "number" || !Number.isFinite(input.monthly_gross_income)
+      || input.monthly_gross_income < 0 || input.monthly_gross_income > 100000) {
+    return refuse("monthly_gross_income must be a number from 0 to 100000.", "monthly_gross_income");
+  }
+  if (input.as_of !== undefined && (typeof input.as_of !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(input.as_of))) {
+    return refuse("as_of must be a date in YYYY-MM-DD form.", "as_of");
+  }
+  return crossCheck(input);
 }
 
 /**

@@ -11,6 +11,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
+import { headersFile } from "./headers.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const VENDOR = join(ROOT, "vendor", "agentify-website");
@@ -60,12 +61,7 @@ function siteJs(greeting) {
 }
 
 function headers(network, extra = []) {
-  const lines = [];
-  for (const path of ["/agent-manifest.json", `/${network}.network.json`, "/links.json", "/agent-mcp.json", ...extra, "/.well-known/nsdeploy.json", "/.well-known/nsdeploy-agent.json"]) {
-    lines.push(path, "  Access-Control-Allow-Origin: *");
-  }
-  lines.push("/runtime/sandbox-worker.js", "  Content-Security-Policy: default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'");
-  return `${lines.join("\n")}\n`;
+  return headersFile(network, extra);
 }
 
 const programInfo = [];

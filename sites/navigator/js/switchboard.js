@@ -8,6 +8,7 @@ import { filterSlyData } from "../runtime/kernel.js";
 import { filterFields, money } from "./screener-kit.js";
 import { ActivityPanel, withheldFrom } from "./activity-panel.js";
 import { PeerInspector } from "./peer-inspector.js";
+import { assertScreeningResult, fetchJson, parsePovertyBody, safeHref, sameOriginUrl, validateFormValues } from "./guards.js";
 
 const FIELD_LABELS = {
   household_size: "Household size",
@@ -40,6 +41,12 @@ function el(tag, text, attrs = {}) {
   if (text !== undefined && text !== null) node.textContent = text;
   for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
   return node;
+}
+
+function safeLink(text, href, extra = {}) {
+  const safe = safeHref(href);
+  if (!safe) return document.createTextNode(text);
+  return el("a", text, { href: safe, rel: "noopener noreferrer", ...extra });
 }
 
 /** A field's value as people read it. */
@@ -82,12 +89,12 @@ export class Switchboard {
   };
 
   static async init() {
-    Switchboard.programs = await (await fetch(new URL("../programs.json", import.meta.url))).json();
+    Switchboard.programs = await fetchJson(new URL("../programs.json", import.meta.url));
     Switchboard.activity.programs = Switchboard.programs;
     Switchboard.activity.hhsOrigin = new URL(HHS).origin;
     Switchboard.activity.render();
     try {
-      const manifest = await (await fetch(new URL("../agent-manifest.json", import.meta.url))).json();
+      const manifest = await fetchJson(new URL("../agent-manifest.json", import.meta.url));
       const network = manifest.networks?.[0];
       Switchboard.navigatorIdentity = { network: network?.name, agent: network?.front_man };
     } catch { /* the panel then shows generic names */ }
@@ -109,25 +116,49 @@ export class Switchboard {
   /** Read the form into the private context. Nothing leaves the tab here. */
   static readForm() {
     const f = document.querySelector("#intake").elements;
-    const num = (name) => (f[name].value === "" ? 0 : Number(f[name].value));
-    const earned = num("monthly_earned_income");
-    const other = num("monthly_other_income");
-    const context = {
+    const checked = validateFormValues({
+      household_size: f.household_size.value,
+      monthly_earned_income: f.monthly_earned_income.value,
+      monthly_other_income: f.monthly_other_income.value,
+      monthly_dependent_care: f.monthly_dependent_care.value,
+      monthly_medical_costs_elderly_disabled: f.monthly_medical_costs_elderly_disabled.value,
+      monthly_housing_cost: f.monthly_housing_cost.value,
+      pregnant_women: f.pregnant_women.value,
+      expected_babies: f.expected_babies.value,
+      new_moms: f.new_moms.value,
+      children_under_5: f.children_under_5.value,
+      zip: f.zip.value,
+    });
+    const values = checked.ok ? checked.values : {
       household_size: f.household_size.value === "" ? null : Number(f.household_size.value),
-      monthly_gross_income: Math.round((earned + other) * 100) / 100,
-      monthly_earned_income: earned,
-      has_elderly_or_disabled: f.has_elderly_or_disabled.checked,
-      monthly_dependent_care: num("monthly_dependent_care"),
-      monthly_medical_costs_elderly_disabled: num("monthly_medical_costs_elderly_disabled"),
-      monthly_housing_cost: num("monthly_housing_cost"),
-      pays_heating_or_cooling: f.pays_heating_or_cooling.checked,
-      pregnant_women: num("pregnant_women"),
-      // Each pregnancy is at least one expected baby, even if that box was left at 0.
-      expected_babies: Math.max(num("expected_babies"), num("pregnant_women")),
-      new_moms: num("new_moms"),
-      children_under_5: num("children_under_5"),
-      current_benefits: [...document.querySelectorAll("input[name=current_benefits]:checked")].map((c) => c.value),
+      monthly_earned_income: f.monthly_earned_income.value === "" ? 0 : Number(f.monthly_earned_income.value),
+      monthly_other_income: f.monthly_other_income.value === "" ? 0 : Number(f.monthly_other_income.value),
+      monthly_gross_income: 0,
+      monthly_dependent_care: 0,
+      monthly_medical_costs_elderly_disabled: 0,
+      monthly_housing_cost: 0,
+      pregnant_women: 0,
+      expected_babies: 0,
+      new_moms: 0,
+      children_under_5: 0,
       zip: f.zip.value.trim(),
+    };
+    const context = {
+      household_size: values.household_size,
+      monthly_gross_income: checked.ok ? values.monthly_gross_income : Math.round(((Number(values.monthly_earned_income) || 0) + (Number(values.monthly_other_income) || 0)) * 100) / 100,
+      monthly_earned_income: values.monthly_earned_income,
+      has_elderly_or_disabled: f.has_elderly_or_disabled.checked,
+      monthly_dependent_care: values.monthly_dependent_care,
+      monthly_medical_costs_elderly_disabled: values.monthly_medical_costs_elderly_disabled,
+      monthly_housing_cost: values.monthly_housing_cost,
+      pays_heating_or_cooling: f.pays_heating_or_cooling.checked,
+      pregnant_women: values.pregnant_women,
+      // Each pregnancy is at least one expected baby, even if that box was left at 0.
+      expected_babies: Math.max(values.expected_babies, values.pregnant_women),
+      new_moms: values.new_moms,
+      children_under_5: values.children_under_5,
+      current_benefits: [...document.querySelectorAll("input[name=current_benefits]:checked")].map((c) => c.value),
+      zip: values.zip,
     };
     if (!context.has_elderly_or_disabled) context.monthly_medical_costs_elderly_disabled = 0;
     return context;
@@ -177,7 +208,7 @@ export class Switchboard {
     list.replaceChildren();
     for (const p of Switchboard.programs) {
       const li = el("li");
-      li.append(el("a", p.label, { href: p.page_url, rel: "noopener" }), document.createTextNode(` (${p.host}): ${p.purpose}. Receives only: ${Object.keys(p.share.check_eligibility).map((k) => FIELD_LABELS[k] || k).join(", ")}.`));
+      li.append(safeLink(p.label, p.page_url), document.createTextNode(` (${p.host}): ${p.purpose}. Receives only: ${Object.keys(p.share.check_eligibility).map((k) => FIELD_LABELS[k] || k).join(", ")}.`));
       list.append(li);
     }
   }
@@ -235,15 +266,26 @@ export class Switchboard {
   /** Check the form, then offer one consent card per destination. */
   static async run() {
     if (Switchboard.running) return;
+    const form = document.querySelector("#intake");
+    const f = form.elements;
+    const checked = validateFormValues({
+      household_size: f.household_size.value,
+      monthly_earned_income: f.monthly_earned_income.value,
+      monthly_other_income: f.monthly_other_income.value,
+      monthly_dependent_care: f.monthly_dependent_care.value,
+      monthly_medical_costs_elderly_disabled: f.monthly_medical_costs_elderly_disabled.value,
+      monthly_housing_cost: f.monthly_housing_cost.value,
+      pregnant_women: f.pregnant_women.value,
+      expected_babies: f.expected_babies.value,
+      new_moms: f.new_moms.value,
+      children_under_5: f.children_under_5.value,
+      zip: f.zip.value,
+    });
     const context = Switchboard.readForm();
     const error = document.querySelector("#form-error");
-    if (!Number.isInteger(context.household_size) || context.household_size < 1 || context.household_size > 20) {
-      error.textContent = "Please enter how many people are in your household (1 to 20).";
-      document.querySelector("#intake").elements.household_size.focus();
-      return;
-    }
-    if (context.zip && !/^\d{5}$/.test(context.zip)) {
-      error.textContent = "The ZIP code needs 5 digits, or leave it empty.";
+    if (!checked.ok) {
+      error.textContent = checked.message;
+      form.elements[checked.field]?.focus();
       return;
     }
     error.textContent = "";
@@ -263,6 +305,7 @@ export class Switchboard {
     ]);
     const jobs = [Switchboard.offerPoverty(cards, context)];
     for (const program of Switchboard.programs) jobs.push(Switchboard.offerProgram(cards, program, context));
+    document.querySelector("#consent-hhs [data-consent=allow]")?.focus();
     await Promise.allSettled(jobs);
     Switchboard.running = false;
     Switchboard.renderPlan();
@@ -282,15 +325,22 @@ export class Switchboard {
     Switchboard.activity.beginCall({ key: "hhs", peer: "hhs", label: "HHS poverty guidelines", to: hhsTo, action: "GET poverty guideline", shared: hhsOffered, withheld: withheldFrom(context, hhsOffered) });
     try {
       const year = new Date().getFullYear();
+      let parsed = null;
       let body = null;
       for (const y of [year, year - 1]) {
         const url = `${HHS}/${y}/us/${context.household_size}`;
-        const response = await fetch(url, { credentials: "omit" });
-        attempts.push({ method: "GET", url, status: response.status });
-        if (response.ok) { body = await response.json(); if (body?.data?.income) break; }
+        try {
+          body = await fetchJson(url);
+          attempts.push({ method: "GET", url, status: 200 });
+          parsed = parsePovertyBody(body, context.household_size);
+          break;
+        } catch (error) {
+          attempts.push({ method: "GET", url, status: error.message });
+        }
       }
-      const annual = Number(body.data.income);
-      Switchboard.poverty = { year: Number(body.data.year), household_size: context.household_size, annual, percent_of_guideline: Math.round((context.monthly_gross_income * 12 / annual) * 100), source: "https://aspe.hhs.gov/topics/poverty-economic-mobility/poverty-guidelines" };
+      if (!parsed) throw new Error("HHS returned no usable poverty guideline.");
+      const annual = parsed.income;
+      Switchboard.poverty = { year: parsed.year, household_size: context.household_size, annual, percent_of_guideline: Math.round((context.monthly_gross_income * 12 / annual) * 100), source: "https://aspe.hhs.gov/topics/poverty-economic-mobility/poverty-guidelines" };
       slot.append(Switchboard.povertyCard());
       Switchboard.activity.endCall("hhs", { request: attempts, response: body, answer: `${Switchboard.poverty.percent_of_guideline}% of the ${Switchboard.poverty.year} poverty guideline (${money(annual)} a year for ${context.household_size})`, durationMs: performance.now() - startedAt });
     } catch (error) {
@@ -306,7 +356,7 @@ export class Switchboard {
     card.append(el("p", "From HHS, live", { class: "chip info" }), el("h3", `${p.percent_of_guideline}% of the ${p.year} poverty guideline`));
     card.append(el("p", `The ${p.year} federal poverty guideline for ${p.household_size} ${p.household_size === 1 ? "person" : "people"} is ${money(p.annual)} a year. Your income is about ${money(p.annual * p.percent_of_guideline / 100)} a year.`));
     const link = el("p", null, { class: "small" });
-    link.append(el("a", "HHS poverty guidelines", { href: p.source, rel: "noopener" }));
+    link.append(safeLink("HHS poverty guidelines", p.source));
     card.append(link);
     return card;
   }
@@ -328,10 +378,10 @@ export class Switchboard {
     slot.append(status);
     let client = null;
     try {
-      const manifestUrl = new URL("agent-manifest.json", program.base_url + "/");
+      const manifestUrl = sameOriginUrl(program.base_url, "agent-manifest.json");
       const discoverStart = performance.now();
-      const manifest = await Switchboard.fetchJson(manifestUrl);
-      Switchboard.activity.discover({ peer: program.id, label: program.label, manifestUrl: manifestUrl.href, manifest, durationMs: performance.now() - discoverStart });
+      const manifest = await fetchJson(manifestUrl);
+      Switchboard.activity.discover({ peer: program.id, label: program.label, manifestUrl, manifest, durationMs: performance.now() - discoverStart });
       // Fail closed: the exact network must be published, with a bridge.
       if (!manifest.networks?.some((n) => n.name === program.network)) throw new Error(`${program.host} does not publish the network ${program.network}.`);
       if (!manifest.actions?.bridge) throw new Error(`${program.host} shares no actions.`);
@@ -339,7 +389,8 @@ export class Switchboard {
       const args = shareFor(context, program.share.check_eligibility, accepted);
       const published = manifest.networks?.find((n) => n.name === program.network);
       if (published?.front_man) peerTo.agent = published.front_man;
-      client = new ActionBridgeClient(new URL(manifest.actions.bridge, program.base_url + "/").href, manifest.brand);
+      const bridgeUrl = sameOriginUrl(program.base_url, manifest.actions.bridge);
+      client = new ActionBridgeClient(bridgeUrl, manifest.brand);
       await client.connect();
       const catalog = await client.request("catalog");
       const check = catalog.find((a) => a.name === "check_eligibility" && a.effect === "read");
@@ -351,7 +402,7 @@ export class Switchboard {
       const callStart = performance.now();
       Switchboard.activity.beginCall({
         key: callKey, peer: program.id, label: program.label, to: { ...peerTo }, action: "check_eligibility",
-        request: { type: "execute", name: "check_eligibility", args, requestId, bridge: new URL(manifest.actions.bridge, program.base_url + "/").href },
+        request: { type: "execute", name: "check_eligibility", args, requestId, bridge: bridgeUrl },
         shared: args, withheld: withheldFrom(context, args),
       });
       let result;
@@ -366,11 +417,12 @@ export class Switchboard {
         Switchboard.activity.endCall(callKey, { response: result, answer: `Refused: ${result?.reason || "no reason given"}`, status: "error", durationMs: performance.now() - callStart });
         throw new Error(result?.reason || "The program site refused the request.");
       }
+      assertScreeningResult(result);
       Switchboard.activity.endCall(callKey, { response: result, answer: Switchboard.answerText(result), durationMs: performance.now() - callStart });
       Switchboard.results.set(program.id, { result, shared: args, catalog });
       slot.append(Switchboard.resultCard(program, result, args));
       if (catalog.some((a) => a.name === "find_snap_stores") && program.share.find_snap_stores) {
-        slot.append(Switchboard.storesOffer(program, context, new URL(manifest.actions.bridge, program.base_url + "/").href, manifest.brand));
+        slot.append(Switchboard.storesOffer(program, context, bridgeUrl, manifest.brand));
       }
     } catch (error) {
       status.remove();
@@ -380,12 +432,6 @@ export class Switchboard {
       client?.dispose();
       Switchboard.renderPlan();
     }
-  }
-
-  static async fetchJson(url) {
-    const response = await fetch(url, { credentials: "omit" });
-    if (!response.ok) throw new Error(`${url.host} answered ${response.status}.`);
-    return response.json();
   }
 
   /** A visible, labelled error so a failed check is not just red text. */
@@ -411,20 +457,20 @@ export class Switchboard {
       est.append(el("strong", `${result.estimate.label}${amount ? ": " : ""}`), document.createTextNode(amount || result.estimate.text || ""));
       if (amount && result.estimate.text) est.append(el("span", result.estimate.text, { class: "small muted estimate-how" }));
       if (result.estimate.how) est.append(el("span", result.estimate.how, { class: "small muted estimate-how" }));
-      if (primarySource?.url) {
+      if (safeHref(primarySource?.url)) {
         const srcLine = el("span", "Official source: ", { class: "small muted estimate-how" });
-        srcLine.append(el("a", primarySource.title, { href: primarySource.url, rel: "noopener", target: "_blank" }));
+        srcLine.append(safeLink(primarySource.title, primarySource.url, { target: "_blank" }));
         est.append(srcLine);
       }
       card.append(est);
-    } else if (primarySource?.url) {
+    } else if (safeHref(primarySource?.url)) {
       const srcLine = el("p", "Official limit source: ", { class: "small muted" });
-      srcLine.append(el("a", primarySource.title, { href: primarySource.url, rel: "noopener", target: "_blank" }));
+      srcLine.append(safeLink(primarySource.title, primarySource.url, { target: "_blank" }));
       card.append(srcLine);
     }
     if (result.next_steps?.length) {
       const next = el("ul", null, { class: "next" });
-      for (const step of result.next_steps) { const li = el("li"); li.append(el("a", step.text, { href: step.url, rel: "noopener" })); next.append(li); }
+      for (const step of result.next_steps) { const li = el("li"); li.append(safeLink(step.text, step.url)); next.append(li); }
       card.append(el("p", "Next steps", { class: "label" }), next);
     }
     for (const line of result.unverified || []) card.append(el("p", `Not yet verified: ${line}`, { class: "todo" }));
@@ -434,7 +480,7 @@ export class Switchboard {
     if (period) details.append(el("p", `Rules used: ${period.name}${period.effective_from ? `, ${period.effective_from} to ${period.effective_to || "until replaced"}` : ""}.`));
     details.append(el("p", `Shared with ${program.host}: ${Object.entries(shared).map(([k, v]) => `${FIELD_LABELS[k] || k} = ${showValue(k, v)}`).join("; ")}.`));
     const src = el("ul");
-    for (const s of result.sources || []) { const li = el("li"); li.append(el("a", s.title, { href: s.url, rel: "noopener" }), document.createTextNode(` (effective: ${s.effective})`)); src.append(li); }
+    for (const s of result.sources || []) { const li = el("li"); li.append(safeLink(s.title, s.url), document.createTextNode(` (effective: ${s.effective})`)); src.append(li); }
     details.append(src);
     for (const n of result.notes || []) details.append(el("p", n, { class: "small muted" }));
     card.append(details, el("p", result.disclaimer, { class: "small muted" }));
@@ -469,6 +515,7 @@ export class Switchboard {
         await client.connect();
         const found = await client.request("execute", { name: "find_snap_stores", args: storeArgs, requestId });
         if (!found.ok) throw new Error(found.reason);
+        if (!Number.isFinite(Number(found.total_in_zip)) || !Array.isArray(found.stores)) throw new Error("The store lookup returned an unusable answer.");
         Switchboard.activity.endCall(callKey, {
           response: found,
           answer: `${found.total_in_zip} stores take SNAP in ${found.zip}`,
