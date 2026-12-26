@@ -1,0 +1,37 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    # ubuntu-latest is Ubuntu 26.04, which Playwright 1.57 cannot install Chromium on.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Committed files use production URLs
+        run: node tools/check-production-urls.mjs
+      - name: Install browser-test dependency
+        run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Build local sites
+        run: node tools/generate.mjs
+      - name: Unit tests
+        run: npm test
+      - name: Full check suite
+        run: node tools/check-all.mjs
+      - name: Browser end-to-end with labeled fixtures
+        run: node tools/e2e.mjs
+      - name: Production headers and CSP
+        run: node tools/e2e-csp.mjs
+      - name: Restore production URLs
+        if: always()
+        run: node tools/generate.mjs --env production

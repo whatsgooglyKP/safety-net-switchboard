@@ -6,25 +6,13 @@
 // Agent Activity panel. No mocks, no silent contact.
 import { ActionBridgeClient } from "../runtime/action-transport.js";
 import { withheldFrom } from "./activity-panel.js";
+import { fetchJson, normalizePeerBase, sameOriginUrl } from "./guards.js";
 
 function el(tag, text, attrs = {}) {
   const node = document.createElement(tag);
   if (text !== undefined && text !== null) node.textContent = text;
   for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
   return node;
-}
-
-function normalizeBase(raw) {
-  const trimmed = String(raw || "").trim();
-  if (!trimmed) throw new Error("Enter a site URL (for example, https://sns-snap-fl.onrender.com).");
-  const url = new URL(trimmed);
-  if (!["https:", "http:"].includes(url.protocol)) throw new Error("Only https:// (or local http://) URLs are supported.");
-  if (url.pathname.endsWith("/agent-manifest.json")) {
-    url.pathname = url.pathname.slice(0, -"/agent-manifest.json".length) || "/";
-  }
-  url.search = "";
-  url.hash = "";
-  return url.href.replace(/\/$/, "");
 }
 
 export class PeerInspector {
@@ -63,7 +51,7 @@ export class PeerInspector {
       ];
       for (const r of rows) {
         const li = el("li");
-        li.append(el("strong", `${r.label}: `), el("a", "agent-manifest.json", { href: r.manifest, rel: "noopener", target: "_blank" }), document.createTextNode(" · network "), el("code", r.network));
+        li.append(el("strong", `${r.label}: `), el("a", "agent-manifest.json", { href: r.manifest, rel: "noopener noreferrer", target: "_blank" }), document.createTextNode(" · network "), el("code", r.network));
         this.expose.append(li);
       }
     }
@@ -77,18 +65,16 @@ export class PeerInspector {
   async inspect(rawUrl) {
     this.result.replaceChildren(el("p", "Fetching agent-manifest.json over CORS…", { class: "status-loading", role: "status" }));
     let base;
-    try { base = normalizeBase(rawUrl); } catch (error) {
+    try { base = normalizePeerBase(rawUrl); } catch (error) {
       this.result.replaceChildren(el("p", error.message, { class: "error-text", role: "alert" }));
       return;
     }
-    const manifestUrl = `${base}/agent-manifest.json`;
+    const manifestUrl = sameOriginUrl(base, "agent-manifest.json");
     const peerOrigin = new URL(base).origin;
     const t0 = performance.now();
     let manifest;
     try {
-      const res = await fetch(manifestUrl, { credentials: "omit" });
-      if (!res.ok) throw new Error(`HTTP ${res.status} fetching ${manifestUrl}`);
-      manifest = await res.json();
+      manifest = await fetchJson(manifestUrl);
     } catch (error) {
       const dur = performance.now() - t0;
       this.activity.discover({ peer: `ext:${peerOrigin}`, label: peerOrigin, manifestUrl, manifest: null, durationMs: dur, status: "error", error: error.message, channel: "interop" });
@@ -101,10 +87,9 @@ export class PeerInspector {
     let networkDoc = null;
     if (firstNet?.hocon) {
       try {
-        const netUrl = new URL(firstNet.hocon, `${base}/`).href;
-        const nres = await fetch(netUrl, { credentials: "omit" });
-        if (nres.ok) networkDoc = await nres.json();
-      } catch { /* optional network inspection */ }
+        const netUrl = sameOriginUrl(base, firstNet.hocon);
+        networkDoc = await fetchJson(netUrl);
+      } catch { /* optional network inspection; off-origin files are ignored */ }
     }
 
     const dur = performance.now() - t0;
@@ -123,7 +108,7 @@ export class PeerInspector {
 
   renderDiscovered({ base, peerOrigin, manifestUrl, manifest, networkDoc, durationMs }) {
     const card = el("article", null, { class: "card info interop-card", "data-interop-origin": peerOrigin });
-    card.append(el("p", `Manifest verified (${Math.round(durationMs)} ms)`, { class: "chip ok" }));
+    card.append(el("p", `Manifest loaded (${Math.round(durationMs)} ms)`, { class: "chip ok" }));
     card.append(el("h3", manifest.brand || peerOrigin));
 
     const dl = el("dl", null, { class: "agent-where" });
@@ -154,7 +139,12 @@ export class PeerInspector {
 
     // Compatible bridge calls (explicit consent required before any cross-origin bridge execution)
     if (manifest.actions?.bridge) {
-      const bridgeUrl = new URL(manifest.actions.bridge, `${base}/`).href;
+      let bridgeUrl;
+      try { bridgeUrl = sameOriginUrl(base, manifest.actions.bridge); } catch (error) {
+        card.append(el("p", `This site's action bridge is not on its own origin, so this page will not call it. ${error.message}`, { class: "error-text", role: "alert" }));
+        this.result.replaceChildren(card);
+        return;
+      }
       const tools = manifest.actions.agentTools || [];
       const callBox = el("div", null, { class: "interop-actions" });
       callBox.append(el("p", "Compatible read-only Action Bridge detected. Nothing runs until you allow a call:", { class: "small" }));
@@ -166,17 +156,25 @@ export class PeerInspector {
         btns.append(b);
       }
       if (tools.includes("check_eligibility")) {
-        const b = el("button", "Allow & call check_eligibility (uses form answers)", { type: "button", "data-interop-call": "check_eligibility" });
+        const b = el("button", "Review and allow check_eligibility", { type: "button", "data-interop-call": "check_eligibility" });
         b.addEventListener("click", () => {
           const ctx = this.getContext();
-          if (!ctx) {
+          if (!ctx || !Number.isInteger(ctx.household_size) || ctx.household_size < 1) {
             callBox.append(el("p", "Fill in household size in the form first so check_eligibility has real inputs.", { class: "error-text", role: "alert" }));
             return;
           }
-          const accepted = manifest.x_switchboard?.accepts?.check_eligibility || ["household_size", "monthly_gross_income"];
+          const accepted = Array.isArray(manifest.x_switchboard?.accepts?.check_eligibility)
+            ? manifest.x_switchboard.accepts.check_eligibility
+            : [];
+          if (!accepted.length) {
+            callBox.append(el("p", "This site does not declare which household fields it accepts, so this page will not send form answers.", { class: "error-text", role: "alert" }));
+            return;
+          }
           const args = {};
-          for (const k of accepted) if (Object.hasOwn(ctx, k) && ctx[k] !== undefined && ctx[k] !== null) args[k] = ctx[k];
-          this.executeBridgeCall({ base, peerOrigin, bridgeUrl, manifest, action: "check_eligibility", args, context: ctx, callBox });
+          for (const k of accepted) if (Object.hasOwn(ctx, k) && ctx[k] !== undefined && ctx[k] !== null && k !== "zip") args[k] = ctx[k];
+          this.confirmShare({ peerOrigin, action: "check_eligibility", args, callBox }).then((allowed) => {
+            if (allowed) this.executeBridgeCall({ base, peerOrigin, bridgeUrl, manifest, action: "check_eligibility", args, context: ctx, callBox });
+          });
         });
         btns.append(b);
       }
@@ -192,6 +190,31 @@ export class PeerInspector {
     raw.append(el("summary", "Raw agent-manifest.json"), el("pre", JSON.stringify(manifest, null, 2), { tabindex: "0" }));
     card.append(raw);
     this.result.replaceChildren(card);
+  }
+
+  confirmShare({ peerOrigin, action, args, callBox }) {
+    const box = el("div", null, { class: "card consent", "data-interop-consent": action });
+    box.append(el("p", "Permission needed", { class: "chip ask" }));
+    box.append(el("h3", `Send form answers to ${peerOrigin}?`));
+    box.append(el("p", `This will call ${action} on that site. It will receive only:`));
+    const dl = el("dl", null, { class: "sends" });
+    for (const [key, value] of Object.entries(args)) {
+      dl.append(el("dt", key), el("dd", Array.isArray(value) ? value.join(", ") : String(value)));
+    }
+    if (!Object.keys(args).length) dl.append(el("dt", "Nothing"), el("dd", "No household fields"));
+    box.append(dl);
+    const actions = el("div", null, { class: "card-actions" });
+    const allow = el("button", "Allow and send", { type: "button", class: "primary" });
+    const skip = el("button", "Do not send", { type: "button" });
+    actions.append(allow, skip);
+    box.append(actions);
+    callBox.append(box);
+    allow.focus();
+    return new Promise((resolve) => {
+      const finish = (ok) => { box.remove(); resolve(ok); };
+      allow.addEventListener("click", () => finish(true), { once: true });
+      skip.addEventListener("click", () => finish(false), { once: true });
+    });
   }
 
   async executeBridgeCall({ base, peerOrigin, bridgeUrl, manifest, action, args, context = null, callBox }) {

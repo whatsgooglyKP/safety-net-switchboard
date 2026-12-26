@@ -29,7 +29,7 @@
       <section aria-labelledby="intake-heading">
         <h2 id="intake-heading">Tell us about your household</h2>
         <p class="small muted">We never ask your name, address, Social Security number or contact details. Your answers stay in this browser tab until you allow a program site to see the parts it needs.</p>
-        <form id="intake" novalidate>
+        <form id="intake" novalidate aria-describedby="form-error">
           <fieldset>
             <legend>Who lives with you</legend>
             <label>People in your household <span class="hint">who live with you and share food, counting you. Don't count unborn babies.</span>
@@ -73,7 +73,7 @@
             <legend>Optional</legend>
             <label>ZIP code <span class="hint">only to find stores that take SNAP, and only if you allow it</span><input name="zip" type="text" inputmode="numeric" maxlength="5" autocomplete="off"></label>
           </fieldset>
-          <p id="form-error" class="error-text" role="alert"></p>
+          <p id="form-error" class="error-text" role="alert" aria-live="assertive"></p>
           <div class="form-actions">
             <button type="submit" class="primary big">Check my programs</button>
             <button type="button" id="clear">Clear my answers</button>
@@ -92,8 +92,8 @@
         <h2 id="interop-heading">Connect another agentic site</h2>
         <p class="small muted">Open Agentic Web (MVP Profile 0.3) interoperability: enter any agentic site URL to fetch its <code>agent-manifest.json</code> over CORS, inspect its declared agents and <code>sly_data</code> rules, and—when compatible—call a read-only action with explicit consent.</p>
         <form id="interop-form" class="interop-form" novalidate>
-          <label class="visually-hidden" for="interop-url">Agentic site URL</label>
-          <input id="interop-url" name="url" type="url" placeholder="https://sns-snap-fl.onrender.com (or any MVP Profile 0.3 site URL)" autocomplete="off">
+          <label for="interop-url">Agentic site URL</label>
+          <input id="interop-url" name="url" type="url" inputmode="url" placeholder="https://sns-snap-fl.onrender.com (or any MVP Profile 0.3 site URL)" autocomplete="off">
           <button type="submit" class="primary">Inspect manifest</button>
         </form>
         <div class="interop-quick-row">

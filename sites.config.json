@@ -1,5 +1,5 @@
 {
-  "comment": "Where each site lives. tools/generate.mjs writes these URLs into the navigator's network, manifest and program directory. Production URLs are placeholders until Kevin approves hosting.",
+  "comment": "Where each site lives. tools/generate.mjs writes these URLs into the navigator's network, manifest and program directory. Production URLs are the live onrender.com sites.",
   "environments": {
     "local": {
       "navigator": "http://127.0.0.1:8180",

@@ -5,13 +5,17 @@
 // its bridge frame. A second run skips Lifeline and checks that site is never contacted.
 //   npm install            (once, installs Playwright)
 //   npx playwright install chromium   (once)
-//   node tools/e2e.mjs [--shots <folder>] [--live]   (--live tests the hosted sites in sites.config.json production)
+//   node tools/e2e.mjs [--shots <folder>] [--live]
+// Default local runs replay labeled fixtures captured from real HHS and USDA responses,
+// and serve each site with the production _headers. --live uses the hosted sites and
+// the real endpoints.
 import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
+import { installLiveFixtures } from "./live-fixtures.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const config = JSON.parse(readFileSync(join(ROOT, "sites.config.json"), "utf8"));
@@ -44,6 +48,7 @@ const browser = await chromium.launch();
 let failed = false;
 try {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  if (!LIVE) await installLiveFixtures(ctx);
   // Inside every frame, keep a copy of each message the frame receives, so the test can
   // read what a program's bridge frame got from the navigator.
   // Frames are closed after each call, so each message is reported out as it arrives.
@@ -101,12 +106,13 @@ try {
   await page.click("#consent-hhs [data-consent=allow]");
   for (const p of config.programs) await page.click(`#consent-${p.id} [data-consent=allow]`);
   for (const p of config.programs) await page.waitForSelector(`.result[data-program="${p.id}"]`, { timeout: 20000 });
-  await page.waitForSelector("text=/poverty guideline/");
+  await page.waitForSelector("#hhs-card", { timeout: 20000 });
   const statuses = Object.fromEntries(await page.$$eval(".result[data-program]", (els) => els.map((e) => [e.dataset.program, e.dataset.status])));
   console.log("  statuses", statuses);
   assert.deepEqual(statuses, { "snap-fl": "likely_eligible", "wic-fl": "likely_eligible", lifeline: "likely_not_eligible", "liheap-fl": "likely_eligible" });
   assert.match(await page.textContent('.result[data-program="snap-fl"]'), /\$181/);
-  await page.waitForSelector("text=/of the \\d{4} poverty guideline/", { timeout: 20000 });
+  assert.match(await page.textContent("#hhs-card h3"), /of the \d{4} poverty guideline/);
+  if (!LIVE) assert.match(await page.textContent("#hhs-card"), /27,?320/, "fixture HHS card uses the captured 2026 size-3 guideline");
   const plan = await page.textContent("#plan");
   console.log("  plan:", plan.replace(/\s+/g, " ").slice(0, 300));
   assert.match(plan, /SNAP/);
@@ -129,6 +135,7 @@ try {
   await page.click('#consent-snap-fl-stores [data-consent=allow]');
   await page.waitForSelector("#stores-card", { timeout: 30000 });
   console.log("  stores:", (await page.textContent("#stores-card h3")).trim());
+  if (!LIVE) assert.match(await page.textContent("#stores-card h3"), /29 stores take SNAP in 32726/, "fixture store card uses the captured ZIP 32726 count");
   await shot(page, "04-snap-stores-live.png", { locator: page.locator("#slot-snap-fl") });
 
   // The agent activity panel must show real calls: every allowed peer, with its origin,
@@ -250,6 +257,7 @@ try {
 
   console.log("Run 2: skip Lifeline");
   const ctx2 = await browser.newContext({ viewport: { width: 400, height: 860 }, isMobile: true });
+  if (!LIVE) await installLiveFixtures(ctx2);
   const contacted2 = [];
   ctx2.on("request", (r) => contacted2.push(new URL(r.url()).origin));
   const page2 = await ctx2.newPage();
@@ -285,6 +293,28 @@ try {
   // On the phone, start at the skipped consents so the shot shows "not contacted" next to the calls.
   await page2.evaluate(() => { const first = document.querySelector('#agent-timeline > li[data-consent="skipped"]'); window.scrollTo(0, first.getBoundingClientRect().top + window.scrollY - 8); });
   await shot(page2, "12-agent-panel-mobile.png");
+  if (!LIVE) {
+    console.log("Run 3: fixture error path for HHS and USDA");
+    const ctx3 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    await installLiveFixtures(ctx3, { failHhs: true, failUsda: true });
+    const page3 = await ctx3.newPage();
+    await page3.goto(`${urls.navigator}/`);
+    await page3.waitForSelector("#directory li");
+    for (const [name, value] of Object.entries(DEMO)) await page3.fill(`#intake [name=${name}]`, value);
+    await page3.click("#intake button[type=submit]");
+    await page3.click("#consent-hhs [data-consent=allow]");
+    await page3.click("#consent-snap-fl [data-consent=allow]");
+    await page3.waitForSelector("#hhs-card, #cards .slot:first-child .card.error", { timeout: 20000 });
+    assert.equal(await page3.locator("#hhs-card").count(), 0, "a refused HHS fixture must not draw a guideline card");
+    assert.match(await page3.locator("#cards .slot:first-child").innerText(), /Could not read the HHS guideline/);
+    await page3.waitForSelector('.result[data-program="snap-fl"]', { timeout: 20000 });
+    await page3.waitForSelector("#consent-snap-fl-stores");
+    await page3.click('#consent-snap-fl-stores [data-consent=allow]');
+    await page3.waitForSelector("#slot-snap-fl .card.error", { timeout: 20000 });
+    assert.equal(await page3.locator("#stores-card").count(), 0, "a refused USDA fixture must not draw a store card");
+    assert.match(await page3.locator("#slot-snap-fl .card.error").innerText(), /Could not look up stores/);
+    console.log("  error path: HHS and USDA refusals stay on their own cards.");
+  }
   console.log("E2E PASS");
 } catch (error) {
   failed = true;

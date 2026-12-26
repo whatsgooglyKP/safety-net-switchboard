@@ -1,7 +1,7 @@
 // Florida SNAP screening: the federal formula (7 CFR 273.9 and 273.10) with Florida's
 // 200% gross limit, plus a live lookup of SNAP stores from USDA's retailer data.
 // Every number comes from rules.json. This file only does the arithmetic.
-import { selectPeriod, bySize, money, makeResult, noPeriod, refuse, todayIso, schemaFor, crossCheck } from "./screener-kit.js";
+import { selectPeriod, bySize, money, makeResult, noPeriod, refuse, todayIso, schemaFor, validateScreenInput } from "./screener-kit.js";
 
 const ACCEPTS = [
   "household_size", "monthly_gross_income", "monthly_earned_income", "has_elderly_or_disabled",
@@ -47,6 +47,8 @@ export function snapMath(rules, period, input) {
 
 /** Screen one household against the period's rules. */
 export function screenSnap(rules, input) {
+  const invalid = validateScreenInput(input);
+  if (invalid) return invalid;
   const asOf = input.as_of || todayIso();
   const period = selectPeriod(rules, asOf);
   if (!period) return noPeriod(rules, asOf);
@@ -88,16 +90,30 @@ export async function findStores(args, fetchImpl = fetch) {
   const where = `Zip_Code='${args.zip}' AND State='FL'`;
   const query = new URLSearchParams({ where, outFields: "Store_Name,Store_Street_Address,City,State,Zip_Code,Store_Type", orderByFields: "Store_Name", returnGeometry: "false", resultRecordCount: String(limit), f: "json" });
   const countQuery = new URLSearchParams({ where, returnCountOnly: "true", f: "json" });
+  const readJson = async (url) => {
+    const response = await fetchImpl(url, { credentials: "omit", signal: AbortSignal.timeout(15000) });
+    if (!response.ok) throw new Error("USDA's retailer data did not answer.");
+    const text = await response.text();
+    if (text.length > 1_000_000) throw new Error("USDA's retailer data returned too much data.");
+    try { return JSON.parse(text); } catch { throw new Error("USDA's retailer data did not return JSON."); }
+  };
   const [rows, count] = await Promise.all([
-    fetchImpl(`${RETAILERS}?${query}`, { credentials: "omit" }).then((r) => r.json()),
-    fetchImpl(`${RETAILERS}?${countQuery}`, { credentials: "omit" }).then((r) => r.json()),
+    readJson(`${RETAILERS}?${query}`),
+    readJson(`${RETAILERS}?${countQuery}`),
   ]);
   if (rows.error || count.error) throw new Error("USDA's retailer data did not answer.");
+  if (!Array.isArray(rows.features) || !Number.isFinite(Number(count.count))) {
+    throw new Error("USDA's retailer data returned an unusable answer.");
+  }
   return {
     ok: true,
     zip: args.zip,
-    total_in_zip: count.count,
-    stores: rows.features.map(({ attributes: a }) => ({ name: a.Store_Name, address: `${a.Store_Street_Address}, ${a.City}, ${a.State} ${a.Zip_Code}`, type: a.Store_Type })),
+    total_in_zip: Number(count.count),
+    stores: rows.features.map(({ attributes: a }) => ({
+      name: String(a?.Store_Name || "Store"),
+      address: `${a?.Store_Street_Address || ""}, ${a?.City || ""}, ${a?.State || ""} ${a?.Zip_Code || ""}`.replace(/^, /, ""),
+      type: String(a?.Store_Type || ""),
+    })),
     source: { title: "USDA FNS SNAP retailer locations (live)", url: "https://www.fns.usda.gov/snap/retailer-locator" },
     note: "Store data comes live from USDA. Call ahead: a store's SNAP status can change.",
   };
@@ -107,7 +123,7 @@ export const Program = {
   accepts: { check_eligibility: ACCEPTS, find_snap_stores: ["zip"] },
   checkSchema: schemaFor(ACCEPTS, REQUIRED),
   screen(rules, input) {
-    return crossCheck(input) || screenSnap(rules, input);
+    return screenSnap(rules, input);
   },
   extraActions: [
     {

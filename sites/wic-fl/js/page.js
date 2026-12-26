@@ -21,6 +21,22 @@ function el(tag, text, attrs = {}) {
   return node;
 }
 
+function safeHref(value) {
+  try {
+    const url = new URL(value, location.href);
+    if (url.username || url.password) return null;
+    if (url.protocol === "https:") return url.href;
+    if (url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname)) return url.href;
+  } catch { /* ignore */ }
+  return null;
+}
+
+function safeLink(text, href, extra = {}) {
+  const safe = safeHref(href);
+  if (!safe) return document.createTextNode(text);
+  return el("a", text, { href: safe, rel: "noopener noreferrer", ...extra });
+}
+
 function renderLimits(period, container) {
   const keys = Object.keys(LABELS).filter((k) => period[k]?.by_size);
   const table = el("table");
@@ -65,7 +81,7 @@ async function render() {
     if (period.benefit) {
       const b = document.querySelector("#benefit");
       b.replaceChildren(document.createTextNode(`${period.benefit.label}: ${period.benefit.text} `));
-      if (summary.sources?.[0]?.url) b.append(el("a", "(Official source)", { href: summary.sources[0].url, rel: "noopener", target: "_blank" }));
+      if (summary.sources?.[0]?.url) b.append(safeLink("(Official source)", summary.sources[0].url, { target: "_blank" }));
     }
   }
   const unverified = document.querySelector("#unverified");
@@ -73,7 +89,7 @@ async function render() {
   const next = document.querySelector("#next");
   for (const step of summary.next_steps) {
     const li = el("li");
-    li.append(el("a", step.text, { href: step.url, rel: "noopener" }));
+    li.append(safeLink(step.text, step.url));
     next.append(li);
   }
   const notes = document.querySelector("#notes");
@@ -81,7 +97,7 @@ async function render() {
   const sources = document.querySelector("#sources");
   for (const source of summary.sources) {
     const li = el("li");
-    li.append(el("a", source.title, { href: source.url, rel: "noopener" }), document.createTextNode(` Effective: ${source.effective}. Checked ${source.checked}.`));
+    li.append(safeLink(source.title, source.url), document.createTextNode(` Effective: ${source.effective}. Checked ${source.checked}.`));
     sources.append(li);
   }
   document.querySelector("#accepts").textContent = Object.entries(Program.accepts).map(([action, fields]) => `${action}: ${fields.join(", ")}`).join("; ");
