@@ -33,6 +33,8 @@ node tools/generate.mjs --env production
 
 Python is not required to build or test. If you use Python for your own checks, 3.11 or newer is enough.
 
+GitHub Actions runs the same checks on Ubuntu 24.04. That pin matters because `ubuntu-latest` is now Ubuntu 26.04, and the pinned Playwright 1.57 browser install does not support that image.
+
 ## Manual deploy (current live path)
 
 Render auto-deploy is set to `commit` on all five services, and `render.yaml` asks for the same. After the first Blueprint sync on 7 Dec 2026, every later live deploy was started by hand (`trigger: api`). A push to `main` has not been starting a new deploy.
