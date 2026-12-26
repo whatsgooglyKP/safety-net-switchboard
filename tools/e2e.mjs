@@ -101,7 +101,10 @@ try {
   await page.click("#consent-hhs [data-consent=allow]");
   for (const p of config.programs) await page.click(`#consent-${p.id} [data-consent=allow]`);
   for (const p of config.programs) await page.waitForSelector(`.result[data-program="${p.id}"]`, { timeout: 20000 });
-  await page.waitForSelector("#hhs-card", { timeout: 20000 });
+  await page.waitForSelector("#hhs-card, #cards .slot:first-child .card.error", { timeout: 45000 });
+  if (!(await page.locator("#hhs-card").count())) {
+    throw new Error(`HHS lookup failed: ${(await page.locator("#cards .slot:first-child").innerText()).replace(/\s+/g, " ").slice(0, 400)}`);
+  }
   const statuses = Object.fromEntries(await page.$$eval(".result[data-program]", (els) => els.map((e) => [e.dataset.program, e.dataset.status])));
   console.log("  statuses", statuses);
   assert.deepEqual(statuses, { "snap-fl": "likely_eligible", "wic-fl": "likely_eligible", lifeline: "likely_not_eligible", "liheap-fl": "likely_eligible" });

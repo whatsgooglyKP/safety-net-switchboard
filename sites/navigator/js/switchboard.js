@@ -330,7 +330,7 @@ export class Switchboard {
       for (const y of [year, year - 1]) {
         const url = `${HHS}/${y}/us/${context.household_size}`;
         try {
-          body = await fetchJson(url);
+          body = await fetchJson(url, { timeoutMs: 25000 });
           attempts.push({ method: "GET", url, status: 200 });
           parsed = parsePovertyBody(body, context.household_size);
           break;
