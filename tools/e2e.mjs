@@ -101,12 +101,12 @@ try {
   await page.click("#consent-hhs [data-consent=allow]");
   for (const p of config.programs) await page.click(`#consent-${p.id} [data-consent=allow]`);
   for (const p of config.programs) await page.waitForSelector(`.result[data-program="${p.id}"]`, { timeout: 20000 });
-  await page.waitForSelector("text=/poverty guideline/");
+  await page.waitForSelector("#hhs-card", { timeout: 20000 });
   const statuses = Object.fromEntries(await page.$$eval(".result[data-program]", (els) => els.map((e) => [e.dataset.program, e.dataset.status])));
   console.log("  statuses", statuses);
   assert.deepEqual(statuses, { "snap-fl": "likely_eligible", "wic-fl": "likely_eligible", lifeline: "likely_not_eligible", "liheap-fl": "likely_eligible" });
   assert.match(await page.textContent('.result[data-program="snap-fl"]'), /\$181/);
-  await page.waitForSelector("text=/of the \\d{4} poverty guideline/", { timeout: 20000 });
+  assert.match(await page.textContent("#hhs-card h3"), /of the \d{4} poverty guideline/);
   const plan = await page.textContent("#plan");
   console.log("  plan:", plan.replace(/\s+/g, " ").slice(0, 300));
   assert.match(plan, /SNAP/);

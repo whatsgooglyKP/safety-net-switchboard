@@ -352,7 +352,7 @@ export class Switchboard {
 
   static povertyCard() {
     const p = Switchboard.poverty;
-    const card = el("article", null, { class: "card info" });
+    const card = el("article", null, { class: "card info", id: "hhs-card" });
     card.append(el("p", "From HHS, live", { class: "chip info" }), el("h3", `${p.percent_of_guideline}% of the ${p.year} poverty guideline`));
     card.append(el("p", `The ${p.year} federal poverty guideline for ${p.household_size} ${p.household_size === 1 ? "person" : "people"} is ${money(p.annual)} a year. Your income is about ${money(p.annual * p.percent_of_guideline / 100)} a year.`));
     const link = el("p", null, { class: "small" });
