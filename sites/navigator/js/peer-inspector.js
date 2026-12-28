@@ -7,12 +7,45 @@
 import { ActionBridgeClient } from "../runtime/action-transport.js";
 import { withheldFrom } from "./activity-panel.js";
 import { fetchJson, normalizePeerBase, sameOriginUrl } from "./guards.js";
+import { filterFields } from "./screener-kit.js";
 
 function el(tag, text, attrs = {}) {
   const node = document.createElement(tag);
   if (text !== undefined && text !== null) node.textContent = text;
   for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
   return node;
+}
+
+/** The built-in program whose origin matches an inspected site, if any. */
+export function programForBase(programs, base) {
+  let origin;
+  try { origin = new URL(base).origin; } catch { return null; }
+  return (programs || []).find((program) => {
+    try { return new URL(program.base_url).origin === origin; } catch { return false; }
+  }) || null;
+}
+
+/**
+ * Household fields an inspected site may receive for check_eligibility.
+ * Built-in programs use the navigator share policy, including list-value filters.
+ * Other sites get only the fields they declare, never the ZIP code.
+ */
+export function interopCheckArgs(context, accepted, program = null) {
+  if (!context || !Array.isArray(accepted) || !accepted.length) return {};
+  if (program?.share?.check_eligibility) {
+    const allow = {};
+    for (const [key, rule] of Object.entries(program.share.check_eligibility)) {
+      if (accepted.includes(key)) allow[key] = rule;
+    }
+    return filterFields(context, allow);
+  }
+  const args = {};
+  for (const key of accepted) {
+    if (key === "zip" || key === "as_of") continue;
+    if (!Object.hasOwn(context, key) || context[key] === undefined || context[key] === null || context[key] === "") continue;
+    args[key] = context[key];
+  }
+  return args;
 }
 
 export class PeerInspector {
@@ -158,9 +191,17 @@ export class PeerInspector {
       if (tools.includes("check_eligibility")) {
         const b = el("button", "Review and allow check_eligibility", { type: "button", "data-interop-call": "check_eligibility" });
         b.addEventListener("click", () => {
-          const ctx = this.getContext();
+          let ctx;
+          try { ctx = this.getContext(); } catch (error) {
+            callBox.append(el("p", `Could not read the form: ${error.message}`, { class: "error-text", role: "alert" }));
+            return;
+          }
           if (!ctx || !Number.isInteger(ctx.household_size) || ctx.household_size < 1) {
             callBox.append(el("p", "Fill in household size in the form first so check_eligibility has real inputs.", { class: "error-text", role: "alert" }));
+            return;
+          }
+          if (!Number.isFinite(ctx.monthly_gross_income)) {
+            callBox.append(el("p", "Fix the income answers on the form first so check_eligibility has real inputs.", { class: "error-text", role: "alert" }));
             return;
           }
           const accepted = Array.isArray(manifest.x_switchboard?.accepts?.check_eligibility)
@@ -170,8 +211,7 @@ export class PeerInspector {
             callBox.append(el("p", "This site does not declare which household fields it accepts, so this page will not send form answers.", { class: "error-text", role: "alert" }));
             return;
           }
-          const args = {};
-          for (const k of accepted) if (Object.hasOwn(ctx, k) && ctx[k] !== undefined && ctx[k] !== null && k !== "zip") args[k] = ctx[k];
+          const args = interopCheckArgs(ctx, accepted, programForBase(this.programs, base));
           this.confirmShare({ peerOrigin, action: "check_eligibility", args, callBox }).then((allowed) => {
             if (allowed) this.executeBridgeCall({ base, peerOrigin, bridgeUrl, manifest, action: "check_eligibility", args, context: ctx, callBox });
           });

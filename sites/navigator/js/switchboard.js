@@ -77,6 +77,7 @@ export class Switchboard {
   static log = [];
   static poverty = null;
   static running = false;
+  static runSeq = 0;
   static activity = new ActivityPanel();
   static navigatorIdentity = {};
 
@@ -101,10 +102,7 @@ export class Switchboard {
     Switchboard.activity.mount();
     new PeerInspector({
       activity: Switchboard.activity,
-      getContext: () => {
-        const { context } = readForm(document.querySelector("#intake"));
-        return context;
-      },
+      getContext: () => Switchboard.readForm(),
       programs: Switchboard.programs,
     }).mount();
     const form = document.querySelector("#intake");
@@ -220,7 +218,12 @@ export class Switchboard {
     if (list) list.append(el("li", `${entry.time} · ${origin} · ${what} · ${decision}`));
   }
 
+  static stale(seq) {
+    return seq !== Switchboard.runSeq;
+  }
+
   static clear() {
+    Switchboard.runSeq += 1;
     document.querySelector("#intake").reset();
     Switchboard.results.clear();
     Switchboard.log = [];
@@ -289,6 +292,7 @@ export class Switchboard {
       return;
     }
     error.textContent = "";
+    const seq = ++Switchboard.runSeq;
     Switchboard.running = true;
     Switchboard.results.clear();
     Switchboard.poverty = null;
@@ -303,23 +307,26 @@ export class Switchboard {
       { label: "HHS poverty guidelines (live data)", origin: new URL(HHS).origin },
       ...Switchboard.programs.map((p) => ({ label: p.label, origin: new URL(p.base_url).origin, url: p.network_url, network: p.network, agent: p.front_man })),
     ]);
-    const jobs = [Switchboard.offerPoverty(cards, context)];
-    for (const program of Switchboard.programs) jobs.push(Switchboard.offerProgram(cards, program, context));
+    const jobs = [Switchboard.offerPoverty(cards, context, seq)];
+    for (const program of Switchboard.programs) jobs.push(Switchboard.offerProgram(cards, program, context, seq));
     document.querySelector("#consent-hhs [data-consent=allow]")?.focus();
     await Promise.allSettled(jobs);
+    if (Switchboard.stale(seq)) return;
     Switchboard.running = false;
     Switchboard.renderPlan();
   }
 
-  static async offerPoverty(container, context) {
+  static async offerPoverty(container, context, seq) {
     const slot = el("div", null, { class: "slot" });
     container.append(slot);
     const hhsTo = { origin: new URL(HHS).origin, network: "HHS poverty guidelines API (live data, not an agent)" };
     const hhsOffered = { household_size: context.household_size };
     const decision = await Switchboard.consentCard(slot, { id: "hhs", title: "Look up the federal poverty guideline?", host: "aspe.hhs.gov", purpose: "read the official 2026 poverty guideline (HHS), to show where your income sits", sends: hhsOffered });
+    if (Switchboard.stale(seq)) return;
     Switchboard.note("aspe.hhs.gov", "poverty guideline lookup", decision === "allow" ? "allowed" : "skipped");
     Switchboard.activity.consent({ peer: "hhs", label: "HHS poverty guidelines", to: hhsTo, decision: decision === "allow" ? "allowed" : "skipped", offered: hhsOffered });
     if (decision !== "allow") return;
+    if (Switchboard.stale(seq)) return;
     const attempts = [];
     const startedAt = performance.now();
     Switchboard.activity.beginCall({ key: "hhs", peer: "hhs", label: "HHS poverty guidelines", to: hhsTo, action: "GET poverty guideline", shared: hhsOffered, withheld: withheldFrom(context, hhsOffered) });
@@ -339,15 +346,17 @@ export class Switchboard {
         }
       }
       if (!parsed) throw new Error("HHS returned no usable poverty guideline.");
+      if (Switchboard.stale(seq)) return;
       const annual = parsed.income;
       Switchboard.poverty = { year: parsed.year, household_size: context.household_size, annual, percent_of_guideline: Math.round((context.monthly_gross_income * 12 / annual) * 100), source: "https://aspe.hhs.gov/topics/poverty-economic-mobility/poverty-guidelines" };
       slot.append(Switchboard.povertyCard());
       Switchboard.activity.endCall("hhs", { request: attempts, response: body, answer: `${Switchboard.poverty.percent_of_guideline}% of the ${Switchboard.poverty.year} poverty guideline (${money(annual)} a year for ${context.household_size})`, durationMs: performance.now() - startedAt });
     } catch (error) {
+      if (Switchboard.stale(seq)) return;
       slot.append(Switchboard.errorCard(`Could not read the HHS guideline: ${error.message}. Nothing else changed.`));
       Switchboard.activity.endCall("hhs", { request: attempts, response: { error: error.message }, answer: `Could not read the HHS guideline: ${error.message}`, status: "error", durationMs: performance.now() - startedAt });
     }
-    Switchboard.renderPlan();
+    if (!Switchboard.stale(seq)) Switchboard.renderPlan();
   }
 
   static povertyCard() {
@@ -361,11 +370,12 @@ export class Switchboard {
     return card;
   }
 
-  static async offerProgram(container, program, context) {
+  static async offerProgram(container, program, context, seq) {
     const slot = el("div", null, { class: "slot", id: `slot-${program.id}` });
     container.append(slot);
     const upperBound = shareFor(context, program.share.check_eligibility, null);
     const decision = await Switchboard.consentCard(slot, { id: program.id, title: `Ask the ${program.label}?`, host: program.host, purpose: program.purpose, sends: upperBound });
+    if (Switchboard.stale(seq)) return;
     Switchboard.note(program.host, `${program.label}: check_eligibility`, decision === "allow" ? "allowed" : "skipped");
     const peerTo = { origin: new URL(program.base_url).origin, network: program.network, agent: program.front_man, url: program.network_url };
     Switchboard.activity.consent({ peer: program.id, label: program.label, to: peerTo, decision: decision === "allow" ? "allowed" : "skipped", offered: upperBound });
@@ -381,6 +391,7 @@ export class Switchboard {
       const manifestUrl = sameOriginUrl(program.base_url, "agent-manifest.json");
       const discoverStart = performance.now();
       const manifest = await fetchJson(manifestUrl);
+      if (Switchboard.stale(seq)) return;
       Switchboard.activity.discover({ peer: program.id, label: program.label, manifestUrl, manifest, durationMs: performance.now() - discoverStart });
       // Fail closed: the exact network must be published, with a bridge.
       if (!manifest.networks?.some((n) => n.name === program.network)) throw new Error(`${program.host} does not publish the network ${program.network}.`);
@@ -392,11 +403,14 @@ export class Switchboard {
       const bridgeUrl = sameOriginUrl(program.base_url, manifest.actions.bridge);
       client = new ActionBridgeClient(bridgeUrl, manifest.brand);
       await client.connect();
+      if (Switchboard.stale(seq)) return;
       const catalog = await client.request("catalog");
+      if (Switchboard.stale(seq)) return;
       const check = catalog.find((a) => a.name === "check_eligibility" && a.effect === "read");
       if (!check) throw new Error(`${program.host} does not share a read-only check_eligibility action with this page.`);
       // Never send a field the program's own schema does not declare.
       for (const key of Object.keys(args)) if (!Object.hasOwn(check.inputSchema.properties, key)) delete args[key];
+      if (Switchboard.stale(seq)) return;
       const requestId = crypto.randomUUID();
       const callKey = `call:${program.id}`;
       const callStart = performance.now();
@@ -409,9 +423,10 @@ export class Switchboard {
       try {
         result = await client.request("execute", { name: "check_eligibility", args, requestId });
       } catch (error) {
-        Switchboard.activity.endCall(callKey, { response: { error: error.message }, answer: `Failed: ${error.message}`, status: "error", durationMs: performance.now() - callStart });
+        if (!Switchboard.stale(seq)) Switchboard.activity.endCall(callKey, { response: { error: error.message }, answer: `Failed: ${error.message}`, status: "error", durationMs: performance.now() - callStart });
         throw error;
       }
+      if (Switchboard.stale(seq)) return;
       status.remove();
       if (!result?.ok) {
         Switchboard.activity.endCall(callKey, { response: result, answer: `Refused: ${result?.reason || "no reason given"}`, status: "error", durationMs: performance.now() - callStart });
@@ -422,15 +437,16 @@ export class Switchboard {
       Switchboard.results.set(program.id, { result, shared: args, catalog });
       slot.append(Switchboard.resultCard(program, result, args));
       if (catalog.some((a) => a.name === "find_snap_stores") && program.share.find_snap_stores) {
-        slot.append(Switchboard.storesOffer(program, context, bridgeUrl, manifest.brand));
+        slot.append(Switchboard.storesOffer(program, context, bridgeUrl, manifest.brand, seq));
       }
     } catch (error) {
+      if (Switchboard.stale(seq)) return;
       status.remove();
       Switchboard.results.set(program.id, { error: error.message });
       slot.append(Switchboard.errorCard(`Could not check with ${program.host}: ${error.message} Nothing was screened.`));
     } finally {
       client?.dispose();
-      Switchboard.renderPlan();
+      if (!Switchboard.stale(seq)) Switchboard.renderPlan();
     }
   }
 
@@ -487,7 +503,7 @@ export class Switchboard {
     return card;
   }
 
-  static storesOffer(program, context, bridgeUrl, brand) {
+  static storesOffer(program, context, bridgeUrl, brand, seq) {
     const box = el("div", null, { class: "stores" });
     if (!context.zip) {
       box.append(el("p", "Add a ZIP code to the form to see stores that take SNAP nearby.", { class: "empty-state" }));
@@ -496,9 +512,11 @@ export class Switchboard {
     const storesTo = { origin: new URL(program.base_url).origin, network: program.network, agent: program.front_man, url: program.network_url };
     const storesOffered = shareFor(context, program.share.find_snap_stores, null);
     Switchboard.consentCard(box, { id: `${program.id}-stores`, title: "Find stores that take SNAP near you?", host: program.host, purpose: "look up SNAP stores in your ZIP code from USDA's public retailer data", sends: storesOffered }).then(async (decision) => {
+      if (Switchboard.stale(seq)) return;
       Switchboard.note(program.host, "find_snap_stores (then USDA retailer data)", decision === "allow" ? "allowed" : "skipped");
       Switchboard.activity.consent({ peer: `${program.id}-stores`, label: "SNAP store lookup (USDA data)", to: storesTo, decision: decision === "allow" ? "allowed" : "skipped", offered: storesOffered });
       if (decision !== "allow") return;
+      if (Switchboard.stale(seq)) return;
       const status = el("p", "Looking up stores…", { class: "status-loading", role: "status" });
       box.append(status);
       const client = new ActionBridgeClient(bridgeUrl, brand);
@@ -514,6 +532,7 @@ export class Switchboard {
       try {
         await client.connect();
         const found = await client.request("execute", { name: "find_snap_stores", args: storeArgs, requestId });
+        if (Switchboard.stale(seq)) return;
         if (!found.ok) throw new Error(found.reason);
         if (!Number.isFinite(Number(found.total_in_zip)) || !Array.isArray(found.stores)) throw new Error("The store lookup returned an unusable answer.");
         Switchboard.activity.endCall(callKey, {
@@ -530,6 +549,7 @@ export class Switchboard {
         card.append(list, el("p", found.note, { class: "small muted" }));
         box.append(card);
       } catch (error) {
+        if (Switchboard.stale(seq)) return;
         status.remove();
         box.append(Switchboard.errorCard(`Could not look up stores: ${error.message}`));
         Switchboard.activity.endCall(callKey, { response: { error: error.message }, answer: `Could not look up stores: ${error.message}`, status: "error", durationMs: performance.now() - callStart });
