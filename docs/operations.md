@@ -40,6 +40,7 @@ Default browser tests replay labeled fixtures captured from real HHS and USDA re
 
 ```powershell
 node tools/check-live.mjs
+npm run verify-rules-live
 node tools/e2e.mjs --live
 ```
 

@@ -75,6 +75,7 @@ and the navigator's only write is filling its own form.
 | `tools/e2e.mjs` | Browser test of the whole cross-site flow, with screenshots |
 | `tools/rules-report.mjs` | Writes `RULES.md` from the rules files |
 | `tools/check-sources.mjs` | Checks every cited source URL still answers |
+| `tools/verify-rules-online.mjs` | Checks active FY 2027 rule numbers against official DCF, LIHEAP and HHS sources |
 | `vendor/agentify-website/` | The spec's runtime and scripts, unchanged (Apache-2.0, commit in `UPSTREAM_COMMIT.txt`) |
 | `RULES.md` | Every rule value, its source and effective dates, and what is still TODO |
 
@@ -118,6 +119,7 @@ node tools/e2e.mjs             # browser flow with labeled HHS/USDA fixtures
 node tools/e2e-csp.mjs         # same flow with production headers; fails on CSP violations
 node tools/e2e.mjs --live      # hosted sites and the real HHS/USDA endpoints
 node tools/check-live.mjs      # are the live HHS and USDA endpoints answering?
+npm run verify-rules-live      # do active FY 2027 rules match the official DCF, LIHEAP and HHS sources?
 ```
 
 macOS/Linux use the same commands.

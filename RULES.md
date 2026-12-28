@@ -8,7 +8,7 @@ Florida households with low income, to buy groceries. Florida's Department of Ch
 
 ### Sources
 
-- [Florida DCF ESS Policy Manual, Appendix A-1: FY 2027 Food Assistance income limits, allotments, deductions, and $445 Standard Utility Allowance](https://ffic.myflfamilies.com/manual/essfiles/31176.pdf). Effective: 2026-10-01 to 2027-09-30. Checked 2026-12-18.
+- [Florida DCF ESS Policy Manual, Appendix A-1: FY 2027 Food Assistance income limits, allotments, deductions, and $445 Standard Utility Allowance (Monthly 200% Gross Income Limit $2,660–$9,288 for sizes 1–8, +$948 each additional)](https://ffic.myflfamilies.com/manual/essfiles/31176.pdf). Effective: 2026-10-01 to 2027-09-30. Checked 2026-12-28.
 - [USDA FNS: SNAP Cost-of-Living Adjustment (COLA) Information, FY 2027 standards, allotments and deductions](https://www.fns.usda.gov/snap/allotment/cola). Effective: 2026-10-01 to 2027-09-30. Checked 2026-12-06.
 - [USDA FNS: SNAP FY 2027 Maximum Allotments and Deductions (PDF)](https://www.fns.usda.gov/sites/default/files/resource-files/snap-fy27maximumAllotments-deductions.pdf). Effective: 2026-10-01 to 2027-09-30. Checked 2026-12-06.
 - [USDA FNS: SNAP FY 2026 Cost-of-Living Adjustments memo (Aug 13, 2025)](https://www.fns.usda.gov/snap/allotment/cola/fy26). Effective: 2025-10-01 to 2026-09-30. Checked 2026-12-06.
@@ -22,13 +22,13 @@ Florida households with low income, to buy groceries. Florida's Department of Ch
 
 Formula: {"earned_income_deduction_rate":0.2,"benefit_reduction_rate":0.3,"medical_deduction_threshold":35,"shelter_share_of_income":0.5,"rounding":"30% of net income rounded up to the next dollar (7 CFR 273.10(e)(2)(ii)(A)(1)). Florida may use the other allowed rounding, so the estimate can differ by about $1.","sources":["ecfr-273-9","ecfr-273-10"]}
 
-### FY 2026 (2025-10-01 to 2026-09-30)
+### FY 2026 (historical, superseded) (2025-10-01 to 2026-09-30)
 
 | Value | By household size or amount |
 | --- | --- |
 | net_limit_100 | by_size: [1305,1763,2221,2680,3138,3596,4055,4513], each_additional: 459 |
 | gross_limit_130 | by_size: [1696,2292,2888,3483,4079,4675,5271,5867], each_additional: 596 |
-| florida_gross_limit_200 | by_size: [2610,3526,4442,5360,6276,7192,8110,9026], each_additional: 918, derived: 2 x the FNS 100% net limit, the method DCF's own 2024 chart uses |
+| florida_gross_limit_200 | by_size: [2610,3526,4442,5360,6276,7192,8110,9026], each_additional: 918, derived: Historical FY 2026 values stored as 2 x the FNS 100% net limit, the method DCF's 2024 chart used. Superseded on 2026-10-01 by the FY 2027 Appendix A-1 table. |
 | max_allotment | by_size: [298,546,785,994,1183,1421,1571,1789], each_additional: 218 |
 | min_benefit_1_2_people | 24 |
 | standard_deduction | by_size: [209,209,209,223,261,299], each_additional: 0 |
@@ -38,7 +38,6 @@ Formula: {"earned_income_deduction_rate":0.2,"benefit_reduction_rate":0.3,"medic
 | florida_sua | heating_cooling: 430, basic: 348, phone: 56 |
 
 Sources: fns-cola-fy26, fns-fy26-allot-pdf, fns-fy26-min-pdf, fns-sua-fy26, dcf-chart-2024, ecfr-273-9, ecfr-273-10
-- **Not verified:** Florida's 200% gross limits are derived (2 x the FNS 100% net limit, DCF's 2024 method). TODO: confirm against a current DCF chart.
 
 ### FY 2027 (2026-10-01 to 2027-09-30)
 
@@ -46,7 +45,7 @@ Sources: fns-cola-fy26, fns-fy26-allot-pdf, fns-fy26-min-pdf, fns-sua-fy26, dcf-
 | --- | --- |
 | net_limit_100 | by_size: [1330,1804,2277,2750,3224,3697,4170,4644], each_additional: 474 |
 | gross_limit_130 | by_size: [1729,2345,2960,3575,4191,4806,5421,6037], each_additional: 616 |
-| florida_gross_limit_200 | by_size: [2660,3608,4554,5500,6448,7394,8340,9288], each_additional: 948 |
+| florida_gross_limit_200 | by_size: [2660,3608,4554,5500,6448,7394,8340,9288], each_additional: 948, basis: Florida DCF Appendix A-1 Monthly 200% Gross Income Limit, effective October 1, 2026 |
 | max_allotment | by_size: [306,562,808,1023,1217,1463,1616,1841], each_additional: 225, each_additional_note: FNS lists $225 per added person for sizes 9 to 17; this site screens up to 17. |
 | max_household_size | 17 |
 | min_benefit_1_2_people | 25 |
@@ -110,7 +109,7 @@ Florida households with low income that pay their own home heating or cooling bi
 
 - [HHS ACF: FY 2027 LIHEAP State Median Income Table by Household Size (Attachment 4, sizes 1–12 and 45 CFR 96.85 formula)](https://www.acf.hhs.gov/sites/default/files/documents/ocs/COMM_LIHEAP_Att4SMITable_States_FY2027.pdf). Effective: 2026-10-01 to 2027-09-30. Checked 2026-12-18.
 - [HHS ACF: LIHEAP-IM-2026-01 (Mandatory FY 2027 SMI estimates and 45 CFR 96.85 household-size scaling)](https://acf.gov/ocs/policy-guidance/liheap-im2026-01-federal-poverty-guidelines-fpg-and-state-median-income-smi). Effective: 2026-10-01 to 2027-09-30. Checked 2026-12-18.
-- [FloridaCommerce: FFY 2027 LIHEAP State Model Plan (60% SMI for all household sizes including 9+, $1,000 year-round crisis max)](https://www.floridajobs.org/docs/default-document-library/ffy2027_comm_liheap_model-plan.pdf). Effective: 2026-10-01 to 2027-09-30. Checked 2026-12-18.
+- [Florida accepted FFY 2027 LIHEAP Model State Plan (Report Period 10/01/2026–09/30/2027; Sections 2.6 and 3.6 heating and cooling Minimum $200, Maximum $900; Section 4.12 year-round crisis maximum $2,000)](https://liheapch.ncat.org/docs/2027/state-plans/FL_Plan_2027.pdf). Effective: 2026-10-01 to 2027-09-30. Checked 2026-12-28.
 - [FloridaCommerce: Low-Income Home Energy Assistance Program](https://floridajobs.org/community-development/Low-Income-Home-Energy-Assistance-Program). Effective: currently displays FY 2026 table (60% SMI). Checked 2026-12-18.
 - [HHS ACF: FY 2026 LIHEAP State Median Income Table (IM-2025-02 Attachment 4, sizes 1–12)](https://www.acf.hhs.gov/sites/default/files/documents/ocs/COMM_LIHEAP_IM2025-02_SMIStateTable_Att4.pdf). Effective: 2025-10-01 to 2026-09-30. Checked 2026-12-18.
 - [Florida LIHEAP portal (FloridaCommerce partner): FAQ, categorical eligibility through SNAP, TANF or SSI](https://floridaliheap.com/faq). Effective: as posted. Checked 2026-12-18.
@@ -131,11 +130,11 @@ Sources: hhs-acf-smi-fy26, flcommerce-liheap, fl-liheap-faq, liheapch-fl
 | Value | By household size or amount |
 | --- | --- |
 | income_limit_annual | by_size: [33733,44113,54493,64873,75252,85632,87578,89524,91470,93417,95363,97309], each_additional: 1946, basis: gross annual household income, 60% of Florida FY 2027 State Median Income (mandatory per HHS ACF LIHEAP-IM-2026-01; 45 CFR 96.85: +3% of 4-person 60% SMI per person above 6) |
-| benefit | label: Possible help, text: Year-round crisis help up to $1,000 (FFY 2027 State Plan) and seasonal heating/cooling help ($400–$1,350 in FY 2026). Funds are limited and paid to the utility. |
+| benefit | label: Possible help, text: Seasonal heating or cooling help from $200 to $900, and year-round crisis help up to $2,000 (accepted FFY 2027 LIHEAP Model State Plan, Report Period 10/01/2026-09/30/2027). Funds are limited and paid to the utility. |
 | season | Heating Oct 1 to Mar 31, cooling Apr 1 to Sep 30, crisis help all year. |
 
 Sources: hhs-acf-smi-fy27, hhs-acf-im-2026-01, flcommerce-plan-fy27, flcommerce-liheap, fl-liheap-faq, liheapch-fl
 
 ## Everything still marked TODO
 
-- Florida SNAP (Food Assistance), FY 2026: Florida's 200% gross limits are derived (2 x the FNS 100% net limit, DCF's 2024 method). TODO: confirm against a current DCF chart.
+None.

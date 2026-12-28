@@ -86,6 +86,11 @@ test("LIHEAP: pays own bill, FY 2027 60% SMI including 9+ person households (45 
   const size9 = thresholdScreen(liheap, { household_size: 9, monthly_gross_income: 3300, pays_heating_or_cooling: true, as_of: "2026-12-18" });
   assert.equal(size9.status, "likely_eligible");
   assert.equal(size9.numbers.income_limit_annual, 91470);
+  const size13 = thresholdScreen(liheap, { household_size: 13, monthly_gross_income: 3300, pays_heating_or_cooling: true, as_of: "2026-12-18" });
+  assert.equal(size13.status, "likely_eligible");
+  assert.equal(size13.numbers.income_limit_annual, 97309 + 1946);
+  assert.match(liheap.periods.find((p) => p.name.includes("FY 2027")).benefit.text, /\$200 to \$900/);
+  assert.doesNotMatch(liheap.screen.too_large_reason, /stops at 8 people/);
   const size9fy26 = thresholdScreen(liheap, { household_size: 9, monthly_gross_income: 3300, pays_heating_or_cooling: true, as_of: "2026-06-01" });
   assert.equal(size9fy26.numbers.income_limit_annual, 87190);
   assert.equal(thresholdScreen(liheap, { household_size: 3, monthly_gross_income: 4600, pays_heating_or_cooling: true, as_of: "2026-12-18" }).status, "likely_not_eligible");

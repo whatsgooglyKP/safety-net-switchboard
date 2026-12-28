@@ -30,7 +30,7 @@ for (const p of config.programs) {
   }
   out.push("");
 }
-out.push("## Everything still marked TODO", "", ...todos.map((t) => `- ${t}`), "");
+out.push("## Everything still marked TODO", "", ...(todos.length ? todos.map((t) => `- ${t}`) : ["None."]), "");
 writeFileSync(join(ROOT, "RULES.md"), out.join("\n"));
 console.log(`Wrote RULES.md (${todos.length} unverified items).`);
 for (const t of todos) console.log(`  - ${t}`);
