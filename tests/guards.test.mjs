@@ -8,6 +8,7 @@ import {
   allowedPublicUrl, assertScreeningResult, normalizePeerBase, parsePovertyBody,
   safeHref, sameOriginUrl, validateFormValues,
 } from "../sites/navigator/js/guards.js";
+import { interopCheckArgs, programForBase } from "../sites/navigator/js/peer-inspector.js";
 import { thresholdScreen, validateScreenInput } from "../program-kit/lib/screener-kit.js";
 import { screenSnap, findStores } from "../sites/snap-fl/js/program.js";
 import { PAGE_CSP, BRIDGE_CSP, SNAP_BRIDGE_CSP, WORKER_CSP } from "../tools/headers.mjs";
@@ -49,6 +50,24 @@ test("program results with javascript links or missing fields are rejected", () 
   assert.equal(ok.status, "likely_eligible");
   assert.throws(() => assertScreeningResult({ ok: true, status: "yes", headline: "x", reasons: [] }), /unknown status/);
   assert.throws(() => assertScreeningResult({ ok: true, headline: "x", reasons: "nope" }), /unknown status|no reasons/);
+});
+
+test("peer inspector check_eligibility uses the form and the program share policy", () => {
+  const programs = JSON.parse(readFileSync(join(ROOT, "sites/navigator/programs.json"), "utf8"));
+  const wic = programs.find((p) => p.id === "wic-fl");
+  const context = {
+    household_size: 3, monthly_gross_income: 3300, expected_babies: 1, pregnant_women: 1,
+    new_moms: 0, children_under_5: 1, current_benefits: ["medicaid", "ssi", "public_housing"], zip: "32726",
+  };
+  const accepted = ["household_size", "expected_babies", "monthly_gross_income", "pregnant_women", "new_moms", "children_under_5", "current_benefits", "as_of"];
+  assert.equal(programForBase(programs, wic.base_url)?.id, "wic-fl");
+  const sent = interopCheckArgs(context, accepted, wic);
+  assert.deepEqual(sent.current_benefits, ["medicaid"]);
+  assert.equal(sent.zip, undefined);
+  assert.equal(sent.monthly_gross_income, 3300);
+  const unknown = interopCheckArgs(context, accepted, null);
+  assert.deepEqual(unknown.current_benefits, ["medicaid", "ssi", "public_housing"]);
+  assert.equal(unknown.zip, undefined);
 });
 
 test("form validation rejects NaN, negatives and oversized income", () => {

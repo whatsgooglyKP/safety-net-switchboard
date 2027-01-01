@@ -4,7 +4,7 @@
   "jurisdiction": "Florida",
   "unofficial": true,
   "who_it_is_for": "Florida households with low income that pay their own home heating or cooling bills. FloridaCommerce runs LIHEAP through local agencies, which pay the utility directly.",
-  "checked": "2026-12-18",
+  "checked": "2026-12-28",
   "sources": [
     {
       "id": "hhs-acf-smi-fy27",
@@ -22,10 +22,10 @@
     },
     {
       "id": "flcommerce-plan-fy27",
-      "title": "FloridaCommerce: FFY 2027 LIHEAP State Model Plan (60% SMI for all household sizes including 9+, $1,000 year-round crisis max)",
-      "url": "https://www.floridajobs.org/docs/default-document-library/ffy2027_comm_liheap_model-plan.pdf",
+      "title": "Florida accepted FFY 2027 LIHEAP Model State Plan (Report Period 10/01/2026–09/30/2027; Sections 2.6 and 3.6 heating and cooling Minimum $200, Maximum $900; Section 4.12 year-round crisis maximum $2,000)",
+      "url": "https://liheapch.ncat.org/docs/2027/state-plans/FL_Plan_2027.pdf",
       "effective": "2026-10-01 to 2027-09-30",
-      "checked": "2026-12-18"
+      "checked": "2026-12-28"
     },
     {
       "id": "flcommerce-liheap",
@@ -80,7 +80,7 @@
       },
       "reason": "Florida LIHEAP counts a household as income-eligible when it gets SNAP, TANF or SSI."
     },
-    "too_large_reason": "FloridaCommerce's table stops at 8 people. For a larger household, ask your local LIHEAP agency.",
+    "too_large_reason": "FY 2027 LIHEAP income limits cover household sizes 1–12 from the 60% State Median Income table, then $1,946 for each added person (45 CFR 96.85), through this screener's size limit of 20. If a limit cannot be computed, ask your local LIHEAP agency.",
     "headlines": {
       "likely_eligible": "Likely eligible for LIHEAP energy help",
       "likely_not_eligible": "Income is over the LIHEAP limit"
@@ -146,7 +146,7 @@
       },
       "benefit": {
         "label": "Possible help",
-        "text": "Year-round crisis help up to $1,000 (FFY 2027 State Plan) and seasonal heating/cooling help ($400\u2013$1,350 in FY 2026). Funds are limited and paid to the utility."
+        "text": "Seasonal heating or cooling help from $200 to $900, and year-round crisis help up to $2,000 (accepted FFY 2027 LIHEAP Model State Plan, Report Period 10/01/2026-09/30/2027). Funds are limited and paid to the utility."
       },
       "season": "Heating Oct 1 to Mar 31, cooling Apr 1 to Sep 30, crisis help all year.",
       "sources": [

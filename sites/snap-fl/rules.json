@@ -4,14 +4,14 @@
   "jurisdiction": "Florida",
   "unofficial": true,
   "who_it_is_for": "Florida households with low income, to buy groceries. Florida's Department of Children and Families (DCF) runs it as Food Assistance.",
-  "checked": "2026-12-18",
+  "checked": "2026-12-28",
   "sources": [
     {
       "id": "dcf-appendix-a1-fy27",
-      "title": "Florida DCF ESS Policy Manual, Appendix A-1: FY 2027 Food Assistance income limits, allotments, deductions, and $445 Standard Utility Allowance",
+      "title": "Florida DCF ESS Policy Manual, Appendix A-1: FY 2027 Food Assistance income limits, allotments, deductions, and $445 Standard Utility Allowance (Monthly 200% Gross Income Limit $2,660–$9,288 for sizes 1–8, +$948 each additional)",
       "url": "https://ffic.myflfamilies.com/manual/essfiles/31176.pdf",
       "effective": "2026-10-01 to 2027-09-30",
-      "checked": "2026-12-18"
+      "checked": "2026-12-28"
     },
     {
       "id": "fns-cola-fy27",
@@ -97,7 +97,7 @@
   },
   "periods": [
     {
-      "name": "FY 2026",
+      "name": "FY 2026 (historical, superseded)",
       "effective_from": "2025-10-01",
       "effective_to": "2026-09-30",
       "net_limit_100": {
@@ -138,7 +138,7 @@
           9026
         ],
         "each_additional": 918,
-        "derived": "2 x the FNS 100% net limit, the method DCF's own 2024 chart uses"
+        "derived": "Historical FY 2026 values stored as 2 x the FNS 100% net limit, the method DCF's 2024 chart used. Superseded on 2026-10-01 by the FY 2027 Appendix A-1 table."
       },
       "max_allotment": {
         "by_size": [
@@ -182,9 +182,7 @@
         "ecfr-273-9",
         "ecfr-273-10"
       ],
-      "unverified": [
-        "Florida's 200% gross limits are derived (2 x the FNS 100% net limit, DCF's 2024 method). TODO: confirm against a current DCF chart."
-      ]
+      "unverified": []
     },
     {
       "name": "FY 2027",
@@ -227,7 +225,8 @@
           8340,
           9288
         ],
-        "each_additional": 948
+        "each_additional": 948,
+        "basis": "Florida DCF Appendix A-1 Monthly 200% Gross Income Limit, effective October 1, 2026"
       },
       "max_allotment": {
         "by_size": [
@@ -277,7 +276,8 @@
   ],
   "notes": [
     "Most Florida households have no asset test. A household over the 200% limit with someone 60 or older or disabled can still qualify on net income, with an asset limit.",
-    "This screener does not check work rules, student rules, immigration status or past disqualifications. DCF checks those."
+    "This screener does not check work rules, student rules, immigration status or past disqualifications. DCF checks those.",
+    "FY 2027 Florida 200% gross limits ($2,660–$9,288 for sizes 1–8, +$948 each additional) are taken from DCF Appendix A-1, effective October 1, 2026. FY 2026 is historical and superseded."
   ],
   "next_steps": [
     {

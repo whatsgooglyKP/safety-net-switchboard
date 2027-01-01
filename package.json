@@ -19,6 +19,8 @@
     "e2e:live": "node tools/e2e.mjs --live",
     "e2e:csp": "node tools/e2e-csp.mjs",
     "check:live": "node tools/check-live.mjs",
+    "verify-rules-live": "node tools/verify-rules-online.mjs",
+    "verify-rules-fixtures": "node tools/verify-rules-online.mjs --fixtures",
     "new-program": "node program-kit/new-program.mjs",
     "audit-spec": "node tools/audit-spec.mjs",
     "kit": "node program-kit/cli.mjs"
